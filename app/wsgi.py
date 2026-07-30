@@ -17,3 +17,6 @@ application = get_wsgi_application()
 
 from whitenoise import WhiteNoise
 application = WhiteNoise(application, root=os.path.join(os.path.dirname(__file__), '..', 'static'))
+application.max_age = 365 * 24 * 60 * 60  # 1 год для хешированных файлов
+application.add_files(os.path.join(os.path.dirname(__file__), '..', 'static'), prefix='static/')
+application.add_files(os.path.join(os.path.dirname(__file__), '..', 'media'), prefix='media/')

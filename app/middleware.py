@@ -29,9 +29,11 @@ class CspNonceMiddleware:
         # Add CSP header
         response['Content-Security-Policy'] = "; ".join(csp_policy)
 
-        # Disable caching
-        response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-        response['Pragma'] = 'no-cache'
-        response['Expires'] = '0'
+        # Disable caching for pages, but allow caching for static/media files
+        path = request.path_info
+        if not (path.startswith('/static/') or path.startswith('/media/')):
+            response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response['Pragma'] = 'no-cache'
+            response['Expires'] = '0'
         
         return response
