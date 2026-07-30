@@ -1,0 +1,32 @@
+import base64
+import os
+
+class CspNonceMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        # Generate a new nonce for each request
+        nonce = base64.b64encode(os.urandom(16)).decode('utf-8')
+
+        # Set the nonce on the request so it can be used in templates
+        request.csp_nonce = nonce
+
+        response = self.get_response(request)
+
+        # Define the CSP. 'unsafe-inline' is included for styles as it is often
+        # required by UI libraries, but it's a good practice to try to remove it
+        # if possible.
+        csp_policy = [
+            "default-src 'self'",
+            f"script-src 'self' 'nonce-{nonce}'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data:",
+            "font-src 'self' data:", # font awesome uses data:
+            "connect-src 'self'",
+        ]
+        
+        # Add CSP header
+        response['Content-Security-Policy'] = "; ".join(csp_policy)
+        
+        return response

@@ -1,0 +1,54 @@
+{% extends "formapp/base.html" %}
+{% load static %}
+
+{% block contentHead %}
+<link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <h1>{% if page_icon %}<i class="{{ page_icon }}"></i> {% endif %}{{ page_title }}</h1>
+
+    <div class="table-controls">
+        {% if user.is_superuser %}
+        <a href="{% url 'item_create' %}" class="add-button"><i class="fa-solid fa-square-plus"></i> Добавить</a>
+        {% endif %}
+    </div>
+
+    <div class="items-grid">
+        {% for item in items %}
+        <a href="{% url 'item_detail' item.pk %}" class="item-card-link">
+            <div class="item-card">
+                <div class="item-card-cover">
+                    {% if item.cover %}
+                        <img src="{{ item.cover.url }}" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="item-card-placeholder"><i class="fa-solid fa-image"></i></div>
+                    {% endif %}
+                    <div class="item-card-overlay">
+                        <h3>{{ item.title }}</h3>
+                        <span class="item-card-date">{{ item.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                </div>
+                <div class="item-card-body">
+                    <p>{{ item.description }}</p>
+                    {% if user.is_superuser %}
+                    <div class="item-card-footer">
+                        <a href="{% url 'item_edit' item.pk %}" class="action-button" title="Редактировать">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <p>Ничего не найдено.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extraScripts %}
+<script src="{% static 'aboard/js/items.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{% endblock %}

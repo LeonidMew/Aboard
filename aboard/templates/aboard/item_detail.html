@@ -1,0 +1,30 @@
+{% extends "formapp/base.html" %}
+{% load static %}
+
+{% block contentHead %}
+<link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <div class="item-detail">
+        {% if item.cover %}
+        <div class="item-detail-cover">
+            <img src="{{ item.cover.url }}" alt="{{ item.title }}">
+        </div>
+        {% endif %}
+        <div class="item-detail-body">
+            <h1>{{ item.title }}</h1>
+            <p class="item-detail-date">{{ item.created_at|date:"d.m.Y H:i" }}</p>
+            <p class="item-detail-description">{{ item.description }}</p>
+            {% if item.text %}
+            <div class="item-detail-text">{{ item.text|linebreaks }}</div>
+            {% endif %}
+            <a href="{% url 'item_list' %}" class="add-button"><i class="fa-solid fa-arrow-left"></i> Назад</a>
+            {% if user.is_superuser %}
+            <a href="{% url 'item_edit' item.pk %}" class="add-button"><i class="fa-solid fa-pen-to-square"></i> Редактировать</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

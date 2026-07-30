@@ -1,0 +1,24 @@
+{% extends "formapp/base.html" %}
+{% load static %}
+{% block contentHead %}
+    <link rel="stylesheet" href="{% static 'formapp/css/form.noclasses.css' %}">
+    <script src="{% static 'formapp/js/form.noclasses.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{% endblock %}
+{% block contentMenu %}
+{% endblock %}
+{% block contentForm %}
+  <h2 class="message-title">Вход</h2>
+  {% if messages %}
+      {% for message in messages %}
+          <p class="message-box success">{{ message }}</p>
+      {% endfor %}
+  {% endif %}
+  <form method="post" class="form-tag">
+    {% include "formapp/formfields.html" %}
+    <button type="submit">Войти</button>
+  <p class="message-links">
+    <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+    <a href="{% url 'register' %}">Регистрация</a>
+  </p>
+  </form>
+{% endblock %}

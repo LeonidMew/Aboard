@@ -1,0 +1,20 @@
+{% extends "formapp/base.html" %}
+{% load static %}
+{% block contentHead %}
+    <link rel="stylesheet" href="{% static 'formapp/css/form.noclasses.css' %}">
+    <script src="{% static 'formapp/js/form.noclasses.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{% endblock %}
+{% block contentMenu %}
+{% endblock %}
+{% block contentForm %}
+  <h2 class="message-title">Регистрация</h2>
+  <form method="post" class="form-tag">
+    {% csrf_token %}
+    {% include "formapp/formfields.html" %}
+    <button type="submit">Зарегистрироваться</button>
+  <p class="message-links">
+    <a href="{% url 'login' %}">Войти</a>
+    <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+  </p>
+  </form>
+{% endblock %}

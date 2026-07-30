@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru" data-lt-installed="true"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8mb4">
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{{ page.title }}</title>
+    <link rel="stylesheet" href="{% static 'formapp/css/menu.css' %}">
+    <link rel="stylesheet" href="{% static 'formapp/css/form.css' %}">
+    <link rel="stylesheet" href="{% static 'formapp/css/table.css' %}">
+    <link rel="stylesheet" href="{% static 'formapp/css/flatpickr.min.css' %}">
+    <link rel="stylesheet" href="{% static 'formapp/css/popup.css' %}">
+    <script src="{% static 'formapp/js/jquery-3.5.1.min.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/flatpickr.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/flatpickr.ru.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/form.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/table.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/menu.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'formapp/js/popup.js' %}" nonce="{{ request.csp_nonce }}"></script>
+    <link rel="stylesheet" href="{% static 'awesome/css/all.min.css' %}">
+{% block contentHead %}
+{% endblock %}
+</head>
+<body>
+  <main>
+    {% block contentMenu %}
+      {% include "formapp/menu.html" %}
+    {% endblock %}
+    {% block contentForm %}
+    {% endblock %}
+    {% block content %}
+    {% endblock %}
+
+    <div id="popup-overlay" class="popup-overlay">
+        <div class="popup-content">
+            <p id="popup-message"></p>
+            <div class="popup-buttons">
+                <button id="popup-confirm">Да</button>
+                <button id="popup-cancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+  </main>
+
+  {% block extraScripts %}
+  {% endblock %}
+
+    <div id="popup-overlay" class="popup-overlay">
+</body>
+</html>

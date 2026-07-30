@@ -1,0 +1,16 @@
+    <nav class="main-nav">
+        <ul class="nav-list">
+            {% for topitem in page.menu %}
+                <li class="nav-item{% if topitem.items %} has-dropdown{% endif %}">
+                    <a href="{{ topitem.url }}" class="nav-link">{% if topitem.icon %}<i class="{{ topitem.icon }}"></i> {% endif %}{{ topitem.title }}</a>
+                    {% if topitem.items %}
+                        <ul class="dropdown-menu">
+                            {% for item in topitem.items %}
+                                <li><a href="{{ item.url }}" class="dropdown-link">{% if item.icon %}<i class="{{ item.icon }}"></i> {% endif %}{{ item.title }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>

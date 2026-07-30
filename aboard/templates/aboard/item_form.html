@@ -1,0 +1,17 @@
+{% extends "formapp/base.html" %}
+
+{% block contentForm %}
+<div class="form-container">
+    <h2>{% if page_icon %}<i class="{{ page_icon }}"></i> {% endif %}{{ form_title }}</h2>
+    <form method="POST" class="form-tag" enctype="multipart/form-data">
+        {% if form.instance.pk and form.instance.cover %}
+            <div style="margin-bottom: 1rem;">
+                <p><b>Текущая обложка:</b></p>
+                <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.title }}" style="max-width:200px;max-height:200px;object-fit:cover;border-radius:4px;">
+            </div>
+        {% endif %}
+        {% include "formapp/formfields.html" %}
+        <button type="submit">Сохранить</button>
+    </form>
+</div>
+{% endblock %}
