@@ -49,6 +49,7 @@
     <div class="footer-inner">
       <span class="footer-copyright">©LeonidMew 2026</span>
       <div class="footer-links">
+        <a href="{% url 'item_detail' pk=1 %}" class="footer-auth-btn"><i class="fa-solid fa-file-lines"></i> Резюме</a>
         {% if user.is_superuser %}
         <a href="{% url 'comment_moderation' %}" class="footer-auth-btn"><i class="fa-solid fa-check-to-slot"></i> Модерация</a>
         {% endif %}

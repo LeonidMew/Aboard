@@ -32,7 +32,7 @@ class Comment(models.Model):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='comments', verbose_name="Элемент")
     author_name = models.CharField("Имя", max_length=100)
     author_email = models.EmailField("Email")
-    text = models.TextField("Текст")
+    text = models.TextField("Текст", max_length=4096)
     created_at = models.DateTimeField("Дата", default=timezone.now)
     is_approved = models.BooleanField("Одобрен", default=False)
 
