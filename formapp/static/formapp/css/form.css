@@ -971,6 +971,35 @@ input[type="checkbox"]:checked ~ label:has(input[type="checkbox"]:checked) {
 }
 
 /* ========================================
+   Logo
+   ======================================== */
+
+.logo-link {
+    display: block;
+    margin: 0 auto 20px;
+    max-width: 1200px;
+    padding: 0 40px;
+}
+
+.logo-img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    display: block;
+    transition: opacity 0.25s ease;
+}
+
+.logo-img:hover {
+    opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+    .logo-link {
+        padding: 0 20px;
+    }
+}
+
+/* ========================================
    Footer
    ======================================== */
 

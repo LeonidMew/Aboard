@@ -22,6 +22,9 @@
 {% endblock %}
 </head>
 <body>
+  <a href="{% url 'item_list' %}" class="logo-link">
+    <img src="{% static 'aboard/i/leonidmew.png' %}" alt="LeonidMew" class="logo-img">
+  </a>
   <main>
     {% block contentForm %}
     {% endblock %}
