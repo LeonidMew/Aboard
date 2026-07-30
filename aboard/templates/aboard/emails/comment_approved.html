@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; background: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 24px; }
+        .header { background: linear-gradient(135deg, #38a169 0%, #2f855a 100%); border-radius: 16px 16px 0 0; padding: 28px 24px; text-align: center; }
+        .header h1 { margin: 0; color: #fff; font-size: 1.4rem; font-weight: 700; }
+        .body { background: #ffffff; padding: 28px 24px; border-radius: 0 0 16px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .greeting { font-size: 1.1rem; color: #1a202c; font-weight: 600; margin-bottom: 12px; }
+        .label { font-size: 0.8rem; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .value { font-size: 1rem; color: #1a202c; margin-bottom: 16px; font-weight: 500; }
+        .value a { color: #7c8fb8; text-decoration: none; }
+        .value a:hover { text-decoration: underline; }
+        .comment-box { background: #f0fff4; border: 1px solid #c6f6d5; border-radius: 10px; padding: 16px; margin: 12px 0 20px; }
+        .comment-box p { margin: 0; color: #333; line-height: 1.6; }
+        .btn { display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #7c8fb8 0%, #6b7a9f 100%); color: #ffffff !important; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 0.95rem; }
+        .footer { text-align: center; padding: 20px 24px; color: #a0aec0; font-size: 0.8rem; }
+        .footer a { color: #7c8fb8; text-decoration: none; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+        .badge { display: inline-block; padding: 4px 12px; background: #38a169; color: #fff; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Комментарий одобрен</h1>
+        </div>
+        <div class="body">
+            <div class="greeting">Здравствуйте, {{ comment.author_name }}!</div>
+            <p style="color: #555; line-height: 1.6; margin-bottom: 16px;">
+                Ваш комментарий прошёл модерацию и опубликован на сайте.
+            </p>
+
+            <div class="label">К элементу</div>
+            <div class="value"><a href="{{ item_url }}">{{ item.title }}</a></div>
+
+            <div class="label">Текст комментария</div>
+            <div class="comment-box">
+                <p>{{ comment.text|linebreaksbr }}</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 8px;">
+                <span class="badge">✓ Одобрено</span>
+            </div>
+
+            <hr>
+
+            <div style="text-align: center;">
+                <a href="{{ item_url }}" class="btn">📖 Открыть страницу</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>Это письмо отправлено автоматически с сайта <a href="{{ site_url }}">{{ site_url }}</a></p>
+        </div>
+    </div>
+</body>
+</html>
