@@ -35,8 +35,7 @@ STATICPROD = os.environ.get('STATIC_PROD', 'False').lower() == 'true'
 ALLOWED_HOSTS = ['192.168.122.122','app.dokku.local','dokku.local','localhost','myapp.dokku.local','127.0.0.1','leonidmew.ru','aboard.leonidmew.ru']
 
 # Allow overriding via ALLOWED_HOSTS env var (comma-separated)
-import os as _os
-_env_hosts = _os.environ.get('ALLOWED_HOSTS')
+_env_hosts = os.environ.get('ALLOWED_HOSTS')
 if _env_hosts:
     ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(',')]
 
@@ -105,13 +104,22 @@ WSGI_APPLICATION = 'app.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 
+import dj_database_url
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'database' / 'db.sqlite3'        
-##        'NAME': BASE_DIR / 'app.database/db.sqlite3',
+        'NAME': BASE_DIR / 'database' / 'db.sqlite3'
     }
 }
+
+# Override with DATABASE_URL if set (e.g. on Dokku/Heroku)
+_env_db_url = os.environ.get('DATABASE_URL')
+if _env_db_url:
+    DATABASES['default'] = dj_database_url.parse(_env_db_url, conn_max_age=600)
+elif not (BASE_DIR / 'database').exists():
+    # Fallback: use /tmp if database dir doesn't exist (e.g. read-only container)
+    DATABASES['default']['NAME'] = '/tmp/db.sqlite3'
 
 
 # Password validation
