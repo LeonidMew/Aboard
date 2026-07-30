@@ -7,4 +7,5 @@ gunicorn
 dj-database-url
 whitenoise
 mysqlclient
+markdown==3.9
 

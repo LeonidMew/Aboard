@@ -78,10 +78,11 @@ def activate_account(request, token):
 class CustomLoginView(LoginView):
     form_class = LoginForm
     template_name = 'account/login.html'
+    next_page = reverse_lazy('item_list')
 
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('item_list')
 
 class CustomPasswordResetView(auth_views.PasswordResetView):
     template_name = 'account/password_reset.html'

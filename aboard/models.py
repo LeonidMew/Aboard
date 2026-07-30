@@ -16,6 +16,7 @@ class Item(models.Model):
     description = models.CharField("Описание", max_length=500)
     cover = models.FileField("Обложка", upload_to=item_cover_upload, blank=True, null=True)
     text = models.TextField("Текст", blank=True)
+    show_toc = models.BooleanField("Показывать оглавление", default=False)
     created_at = models.DateTimeField("Дата", default=timezone.now)
 
     class Meta:
@@ -25,3 +26,20 @@ class Item(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='comments', verbose_name="Элемент")
+    author_name = models.CharField("Имя", max_length=100)
+    author_email = models.EmailField("Email")
+    text = models.TextField("Текст")
+    created_at = models.DateTimeField("Дата", default=timezone.now)
+    is_approved = models.BooleanField("Одобрен", default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Комментарий'
+        verbose_name_plural = 'Комментарии'
+
+    def __str__(self):
+        return f'{self.author_name} — {self.item.title}'

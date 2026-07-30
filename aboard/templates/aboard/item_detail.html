@@ -1,5 +1,6 @@
 {% extends "formapp/base.html" %}
 {% load static %}
+{% load formapp_extras %}
 
 {% block contentHead %}
 <link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
@@ -7,24 +8,59 @@
 
 {% block content %}
 <div class="table-container">
+    <h1>{{ item.title }}</h1>
     <div class="item-detail">
         {% if item.cover %}
         <div class="item-detail-cover">
             <img src="{{ item.cover.url }}" alt="{{ item.title }}">
         </div>
         {% endif %}
-        <div class="item-detail-body">
-            <h1>{{ item.title }}</h1>
-            <p class="item-detail-date">{{ item.created_at|date:"d.m.Y H:i" }}</p>
-            <p class="item-detail-description">{{ item.description }}</p>
-            {% if item.text %}
-            <div class="item-detail-text">{{ item.text|linebreaks }}</div>
-            {% endif %}
-            <a href="{% url 'item_list' %}" class="add-button"><i class="fa-solid fa-arrow-left"></i> Назад</a>
-            {% if user.is_superuser %}
-            <a href="{% url 'item_edit' item.pk %}" class="add-button"><i class="fa-solid fa-pen-to-square"></i> Редактировать</a>
-            {% endif %}
+        {% if item.text and item.show_toc %}
+        <details class="item-toc">
+            <summary>📑 Оглавление</summary>
+            {% markdown_toc item.text %}
+        </details>
+        {% endif %}
+        {% if item.text %}
+        <div class="item-detail-text">{{ item.text|render_markdown }}</div>
+        {% endif %}
+    </div>
+    <p class="item-detail-date">{{ item.created_at|date:"d.m.Y H:i" }}</p>
+    <div class="item-buttons">
+        <a href="{% url 'item_list' %}" class="add-button"><i class="fa-solid fa-arrow-left"></i> Назад</a>
+        {% if user.is_superuser %}
+        <a href="{% url 'item_edit' item.pk %}" class="add-button"><i class="fa-solid fa-pen-to-square"></i> Редактировать</a>
+        {% endif %}
+    </div>
+
+    <div class="comments-section">
+        <h2><i class="fa-solid fa-comments"></i> Комментарии</h2>
+        {% for comment in comments %}
+        <div class="comment">
+            <div class="comment-header">
+                <strong>{{ comment.author_name }}</strong>
+                <span class="comment-date">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div class="comment-text">{{ comment.text|linebreaks }}</div>
         </div>
+        {% empty %}
+        <p class="comments-empty">Пока нет комментариев.</p>
+        {% endfor %}
+
+        <details class="comment-form-spoiler">
+            <summary><i class="fa-solid fa-pen"></i> Добавить комментарий</summary>
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <p class="message-box {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <form method="POST" class="form-tag comment-form">
+                {% include "formapp/formfields.html" with form=comment_form %}
+                <button type="submit">Отправить</button>
+            </form>
+        </details>
     </div>
 </div>
 {% endblock %}

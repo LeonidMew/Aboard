@@ -1,9 +1,10 @@
 from django.urls import path
-from .views import item_list, item_create, item_edit, item_detail
+from .views import item_list, item_create, item_edit, item_detail, comment_moderation
 
 urlpatterns = [
     path('', item_list, name='item_list'),
     path('add/', item_create, name='item_create'),
+    path('moderation/', comment_moderation, name='comment_moderation'),
     path('<int:pk>/edit/', item_edit, name='item_edit'),
     path('<int:pk>/', item_detail, name='item_detail'),
 ]

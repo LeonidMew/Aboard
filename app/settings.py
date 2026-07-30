@@ -167,5 +167,7 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'book_table'
+LOGIN_REDIRECT_URL = 'item_list'
 LOGOUT_REDIRECT_URL = 'login'
+
+MODERATOR_EMAIL = 'leonid.mew@yandex.ru'

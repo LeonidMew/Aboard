@@ -16,7 +16,6 @@
     <script src="{% static 'formapp/js/flatpickr.ru.js' %}" nonce="{{ request.csp_nonce }}"></script>
     <script src="{% static 'formapp/js/form.js' %}" nonce="{{ request.csp_nonce }}"></script>
     <script src="{% static 'formapp/js/table.js' %}" nonce="{{ request.csp_nonce }}"></script>
-    <script src="{% static 'formapp/js/menu.js' %}" nonce="{{ request.csp_nonce }}"></script>
     <script src="{% static 'formapp/js/popup.js' %}" nonce="{{ request.csp_nonce }}"></script>
     <link rel="stylesheet" href="{% static 'awesome/css/all.min.css' %}">
 {% block contentHead %}
@@ -24,9 +23,6 @@
 </head>
 <body>
   <main>
-    {% block contentMenu %}
-      {% include "formapp/menu.html" %}
-    {% endblock %}
     {% block contentForm %}
     {% endblock %}
     {% block content %}
@@ -46,6 +42,20 @@
   {% block extraScripts %}
   {% endblock %}
 
-    <div id="popup-overlay" class="popup-overlay">
+    <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-copyright">©LeonidMew 2026</span>
+      <div class="footer-links">
+        {% if user.is_superuser %}
+        <a href="{% url 'comment_moderation' %}" class="footer-auth-btn"><i class="fa-solid fa-check-to-slot"></i> Модерация</a>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}" class="footer-auth-btn"><i class="fa-solid fa-right-from-bracket"></i> Выход</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="footer-auth-btn"><i class="fa-solid fa-sign-in-alt"></i> Вход</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
