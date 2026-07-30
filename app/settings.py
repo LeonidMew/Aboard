@@ -109,17 +109,18 @@ import dj_database_url
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'database' / 'db.sqlite3'
+#        'NAME': BASE_DIR / 'database' / 'db.sqlite3'
+        'NAME': BASE_DIR / 'db.sqlite3' / 'db.sqlite3'
     }
 }
 
 # Override with DATABASE_URL if set (e.g. on Dokku/Heroku)
-_env_db_url = os.environ.get('DATABASE_URL')
-if _env_db_url:
-    DATABASES['default'] = dj_database_url.parse(_env_db_url, conn_max_age=600)
-elif not (BASE_DIR / 'database').exists():
-    # Fallback: use /tmp if database dir doesn't exist (e.g. read-only container)
-    DATABASES['default']['NAME'] = '/tmp/db.sqlite3'
+#_env_db_url = os.environ.get('DATABASE_URL')
+#if _env_db_url:
+#    DATABASES['default'] = dj_database_url.parse(_env_db_url, conn_max_age=600)
+#elif not (BASE_DIR / 'database').exists():
+#    # Fallback: use /tmp if database dir doesn't exist (e.g. read-only container)
+#    DATABASES['default']['NAME'] = '/tmp/db.sqlite3'
 
 
 # Password validation
