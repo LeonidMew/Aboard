@@ -32,7 +32,13 @@ DEBUG = os.environ.get('DEBUG_PROD', 'True').lower() == 'true'
 #dokku config:set myapp STATIC_PROD=True
 STATICPROD = os.environ.get('STATIC_PROD', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = ['192.168.122.122','app.dokku.local','dokku.local','localhost','myapp.dokku.local','127.0.0.1']
+ALLOWED_HOSTS = ['192.168.122.122','app.dokku.local','dokku.local','localhost','myapp.dokku.local','127.0.0.1','leonidmew.ru','aboard.leonidmew.ru']
+
+# Allow overriding via ALLOWED_HOSTS env var (comma-separated)
+import os as _os
+_env_hosts = _os.environ.get('ALLOWED_HOSTS')
+if _env_hosts:
+    ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(',')]
 
 
 # Application definition
