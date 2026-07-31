@@ -31,8 +31,16 @@ class ItemForm(CustomModelForm):
 
 
 class CommentForm(CustomModelForm):
-    author_name = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя (необязательно)'}))
-    author_email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email (необязательно)'}))
+    author_name = forms.CharField(
+        label='Имя',
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя (необязательно)'}),
+    )
+    author_email = forms.EmailField(
+        label='EMail',
+        required=False,
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email (необязательно)'}),
+    )
 
     class Meta:
         model = Comment
