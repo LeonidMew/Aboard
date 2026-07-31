@@ -31,6 +31,9 @@
 
 {% block extraScripts %}
 <script nonce="{{ request.csp_nonce }}">
+$(function() {
+    $('html, body').scrollTop($('main').offset().top - 10);
+});
 {% if request.GET.submitted %}
 $(function() {
     showInfoPopup('Сообщение отправлено. Спасибо за обратную связь!');
