@@ -24,6 +24,7 @@ class CspNonceMiddleware:
             "img-src 'self' data: https://mc.yandex.ru https://mc.yandex.md",
             "font-src 'self' data:", # font awesome uses data:
             "connect-src 'self' https://mc.yandex.ru https://mc.yandex.md",
+            "frame-src 'self' https://mc.yandex.ru https://mc.yandex.md",
         ]
         
         # Add CSP header
