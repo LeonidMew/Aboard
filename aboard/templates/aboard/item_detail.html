@@ -30,6 +30,7 @@
         <a href="{% url 'item_list' %}" class="add-button"><i class="fa-solid fa-arrow-left"></i> Назад</a>
         {% if user.is_superuser %}
         <a href="{% url 'item_edit' item.pk %}" class="add-button"><i class="fa-solid fa-pen-to-square"></i> Редактировать</a>
+        <a href="{% url 'item_download_text' item.pk %}" class="add-button"><i class="fa-solid fa-download"></i> Скачать .md</a>
         {% endif %}
     </div>
 

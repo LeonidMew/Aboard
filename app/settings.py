@@ -186,3 +186,6 @@ LOGIN_REDIRECT_URL = 'item_list'
 LOGOUT_REDIRECT_URL = 'login'
 
 MODERATOR_EMAIL = 'leonid.mew@yandex.ru'
+
+# Яндекс.Метрика
+YANDEX_METRICA_ID = os.environ.get('YANDEX_METRICA_ID', '111186310')

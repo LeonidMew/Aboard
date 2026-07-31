@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import HttpResponse
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
@@ -47,6 +48,15 @@ def item_edit(request, pk):
         form = ItemForm(instance=item)
     context = {'form': form, 'form_title': f'Редактирование: {item.title}', 'page_title': 'Редактирование'}
     return render(request, 'aboard/item_form.html', context)
+
+
+@check_admin_access
+def item_download_text(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    filename = f"{item.pk}_{item.title}.md"
+    response = HttpResponse(item.text, content_type='text/markdown')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
 
 
 def item_detail(request, pk):

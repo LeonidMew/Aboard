@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.conf import settings as django_settings
 
 def template_global_dict(request):
     """
@@ -8,5 +9,6 @@ def template_global_dict(request):
         'page': {
             'title': 'App',
             'menu':  []
-        }
+        },
+        'metrika_id': getattr(django_settings, 'YANDEX_METRICA_ID', ''),
     }
