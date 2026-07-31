@@ -23,7 +23,7 @@ class CspNonceMiddleware:
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://mc.yandex.ru",
             "font-src 'self' data:", # font awesome uses data:
-            "connect-src 'self'",
+            "connect-src 'self' https://mc.yandex.ru",
         ]
         
         # Add CSP header
