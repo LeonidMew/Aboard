@@ -1,9 +1,22 @@
-/* Items Grid — компактные карточки, 3 в ряд, высота по изображению */
+/* Items Grid — компактные карточки, 3 в ряд */
 
 .items-grid {
-    column-count: 3;
-    column-gap: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
     margin-top: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+    .items-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .items-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .item-card {
@@ -11,14 +24,15 @@
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    margin-bottom: 1rem;
-    break-inside: avoid;
 }
 
 .item-card-link {
     display: block;
-    text-decoration: none;
-    color: inherit;
+    cursor: default;
+}
+
+.item-card-link:hover {
+    cursor: pointer;
 }
 
 .item-card-cover {
@@ -515,9 +529,6 @@
 
 /* Адаптивность */
 @media (max-width: 600px) {
-    .items-grid {
-        column-count: 1;
-    }
     .item-detail-cover {
         float: none;
         width: 100%;

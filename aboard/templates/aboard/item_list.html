@@ -9,15 +9,15 @@
 <div class="table-container">
     <h1>{% if page_icon %}<i class="{{ page_icon }}"></i> {% endif %}{{ page_title }}</h1>
 
+    {% if user.is_superuser %}
     <div class="table-controls">
-        {% if user.is_superuser %}
         <a href="{% url 'item_create' %}" class="add-button"><i class="fa-solid fa-square-plus"></i> Добавить</a>
-        {% endif %}
     </div>
+    {% endif %}
 
     <div class="items-grid">
         {% for item in items %}
-        <a href="{% url 'item_detail' item.pk %}" class="item-card-link">
+        <div class="item-card-link" data-href="{% url 'item_detail' item.pk %}">
             <div class="item-card">
                 <div class="item-card-cover">
                     {% if item.cover %}
@@ -41,7 +41,7 @@
                     {% endif %}
                 </div>
             </div>
-        </a>
+        </div>
         {% empty %}
         <p>Ничего не найдено.</p>
         {% endfor %}

@@ -1,10 +1,10 @@
 document.addEventListener('DOMContentLoaded', function() {
-    var cards = document.querySelectorAll('.item-card');
+    var cards = document.querySelectorAll('.item-card-link');
     cards.forEach(function(card) {
         card.addEventListener('click', function(e) {
-            var link = card.querySelector('.item-card-link');
-            if (link && !e.target.closest('.action-button')) {
-                window.location.href = link.href;
+            var href = card.dataset.href;
+            if (href && !e.target.closest('.action-button')) {
+                window.location.href = href;
             }
         });
     });
