@@ -116,7 +116,21 @@
 /* Страница просмотра Item */
 .item-detail {
     margin-top: 1.5rem;
-    overflow: hidden;
+}
+
+.item-detail::after {
+    content: '';
+    display: table;
+    clear: both;
+}
+
+.item-detail-text,
+.item-toc {
+    margin-left: 420px;
+}
+
+.item-detail-text {
+    margin-left: 0;
 }
 
 .item-detail-cover {
@@ -130,6 +144,30 @@
     width: 100%;
     height: auto;
     border-radius: 10px;
+}
+
+@media (max-width: 1024px) {
+    .item-detail-cover {
+        float: left;
+        width: 100%;
+        max-width: 50%;
+        margin: 0 1.5rem 1rem 0;
+    }
+    .item-toc {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .item-detail-cover {
+        float: none;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 1rem 0;
+    }
+    .item-toc {
+        margin-left: 0;
+    }
 }
 
 .item-detail-body {
@@ -178,22 +216,6 @@
     cursor: pointer;
 }
 
-.item-toc summary {
-    font-weight: 700;
-    font-size: 1rem;
-    color: #1a202c;
-    cursor: pointer;
-    user-select: none;
-}
-
-.item-toc[open] {
-    padding-bottom: 1rem;
-}
-
-.item-toc .toctitle {
-    display: none;
-}
-
 .item-toc ul {
     list-style: none;
     padding-left: 0;
@@ -201,7 +223,16 @@
 }
 
 .item-toc ul ul {
-    padding-left: 1.2em;
+    padding-left: 1.5em;
+    margin-top: 0.3em;
+}
+
+.item-toc ul ul ul {
+    padding-left: 1.5em;
+}
+
+.item-toc ul ul ul ul {
+    padding-left: 1.5em;
 }
 
 .item-toc li {
