@@ -19,11 +19,11 @@ class CspNonceMiddleware:
         # if possible.
         csp_policy = [
             "default-src 'self'",
-            f"script-src 'self' 'nonce-{nonce}' https://mc.yandex.ru",
+            f"script-src 'self' 'nonce-{nonce}' https://mc.yandex.ru https://mc.yandex.md",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: https://mc.yandex.ru",
+            "img-src 'self' data: https://mc.yandex.ru https://mc.yandex.md",
             "font-src 'self' data:", # font awesome uses data:
-            "connect-src 'self' https://mc.yandex.ru",
+            "connect-src 'self' https://mc.yandex.ru https://mc.yandex.md",
         ]
         
         # Add CSP header
