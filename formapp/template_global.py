@@ -7,7 +7,7 @@ def template_global_dict(request):
     """
     return {
         'page': {
-            'title': 'App',
+            'title': 'LeonidMew',
             'menu':  []
         },
         'metrika_id': getattr(django_settings, 'YANDEX_METRICA_ID', ''),

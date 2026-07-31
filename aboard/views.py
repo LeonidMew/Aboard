@@ -92,7 +92,12 @@ def item_detail(request, pk):
             return redirect(f'{request.path}?submitted=1')
     else:
         comment_form = CommentForm()
-    context = {'item': item, 'comments': comments, 'comment_form': comment_form}
+    context = {
+        'item': item,
+        'comments': comments,
+        'comment_form': comment_form,
+        'page': {'title': item.title},
+    }
     return render(request, 'aboard/item_detail.html', context)
 
 
