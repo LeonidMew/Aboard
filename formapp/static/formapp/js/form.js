@@ -231,9 +231,13 @@ $(document).ready(function() {
     $('.field-wrapper-EmailInput .form-control').on('blur', function() {
         const email = $(this).val();
         
-        // First check if required field is empty
+        // Skip if empty and not required
         if (!email || !email.trim()) {
-            showError($(this), 'Это поле обязательно для заполнения');
+            if ($(this).prop('required')) {
+                showError($(this), 'Это поле обязательно для заполнения');
+            } else {
+                clearError($(this));
+            }
             return;
         }
         

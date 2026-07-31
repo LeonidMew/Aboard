@@ -50,13 +50,14 @@
       <span class="footer-copyright">©LeonidMew 2026</span>
       <div class="footer-links">
         <a href="{% url 'item_detail' pk=1 %}" class="footer-auth-btn"><i class="fa-solid fa-file-lines"></i> Резюме</a>
+        <a href="{% url 'feedback' %}" class="footer-auth-btn"><i class="fa-solid fa-paper-plane"></i> Обратная связь</a>
         {% if user.is_superuser %}
         <a href="{% url 'comment_moderation' %}" class="footer-auth-btn"><i class="fa-solid fa-check-to-slot"></i> Модерация</a>
         {% endif %}
         {% if user.is_authenticated %}
         <a href="{% url 'logout' %}" class="footer-auth-btn"><i class="fa-solid fa-right-from-bracket"></i> Выход</a>
         {% else %}
-        <a href="{% url 'login' %}" class="footer-auth-btn"><i class="fa-solid fa-sign-in-alt"></i> Вход</a>
+        <a href="{% url 'login' %}" class="footer-auth-btn"><i class="fa-solid fa-sign-in-alt"></i> Админ</a>
         {% endif %}
       </div>
     </div>

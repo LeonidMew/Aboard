@@ -31,12 +31,43 @@ class ItemForm(CustomModelForm):
 
 
 class CommentForm(CustomModelForm):
+    author_name = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя (необязательно)'}))
+    author_email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email (необязательно)'}))
+
     class Meta:
         model = Comment
         fields = ['author_name', 'author_email', 'text']
         icons = {'author_name': 'fa-solid fa-user', 'author_email': 'fa-solid fa-envelope', 'text': 'fa-solid fa-message'}
         widgets = {
-            'author_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя'}),
-            'author_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email'}),
             'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Текст комментария', 'maxlength': 4096}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['author_name'].required = False
+        self.fields['author_email'].required = False
+        self.fields['author_name'].widget.attrs.pop('required', None)
+        self.fields['author_email'].widget.attrs.pop('required', None)
+
+
+class FeedbackForm(forms.Form):
+    name = forms.CharField(
+        label='Имя',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя'}),
+    )
+    email = forms.EmailField(
+        label='Email',
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email'}),
+    )
+    message = forms.CharField(
+        label='Сообщение',
+        max_length=4096,
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': 'Текст сообщения', 'maxlength': 4096}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget_name = field.widget.__class__.__name__
+            field.icon = {'name': 'fa-solid fa-user', 'email': 'fa-solid fa-envelope', 'message': 'fa-solid fa-paper-plane'}.get(name, '')
+            field.subheader = None

@@ -993,6 +993,13 @@ input[type="checkbox"]:checked ~ label:has(input[type="checkbox"]:checked) {
     opacity: 0.8;
 }
 
+@media (min-width: 769px) {
+    .logo-img {
+        aspect-ratio: 700 / 86;
+        object-fit: fill;
+    }
+}
+
 @media (max-width: 768px) {
     .logo-link {
         padding: 0 20px;

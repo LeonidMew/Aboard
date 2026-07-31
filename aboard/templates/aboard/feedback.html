@@ -1,0 +1,40 @@
+{% extends "formapp/base.html" %}
+{% load static %}
+
+{% block contentHead %}
+<link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <h1><i class="fa-solid fa-paper-plane"></i> Обратная связь</h1>
+    <form method="POST" class="form-tag">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div class="field-wrapper field-wrapper-{{ field.field.widget_name }}" style="margin-bottom: 1rem;">
+                {% if field.field.icon %}<i class="field_icon {{ field.field.icon }}"></i>{% endif %}
+                {{ field.label_tag }}
+                <div class="form-field form-field-{{ field.field.widget_name }}">{{ field }}</div>
+                {% if field.errors %}
+                    <div class="form-field-error">{{ field.errors }}</div>
+                {% endif %}
+                <div class="form-field-error"></div>
+            </div>
+        {% endfor %}
+        <button type="submit">Отправить</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extraScripts %}
+<script nonce="{{ request.csp_nonce }}">
+{% if request.GET.submitted %}
+$(function() {
+    showInfoPopup('Сообщение отправлено. Спасибо за обратную связь!');
+});
+{% endif %}
+</script>
+{% endblock %}
