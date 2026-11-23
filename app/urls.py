@@ -22,8 +22,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('aboard.urls')),
+    path('aboard/', include('aboard.urls')),
     path('form/', include('formapp.urls')),
     path('account/', include('account.urls')),
-    path('aboard/', include('aboard.urls')),
+    path('', include('aboard.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

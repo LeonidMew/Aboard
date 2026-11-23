@@ -1,16 +1,30 @@
 .item-card {
     overflow: hidden;
+    cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.item-card-link {
-    cursor: pointer;
-}
-
-.item-card-link:hover,
-.item-card-link:focus-visible {
+.item-card:hover,
+.item-card:focus-within {
     transform: translateY(-0.25rem);
     box-shadow: 0 1rem 2rem rgba(36, 55, 70, 0.14) !important;
+}
+
+.item-card-full-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+.item-card-full-link:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: -3px;
+}
+
+.item-card-actions {
+    position: relative;
+    z-index: 2;
 }
 
 .item-card-cover {

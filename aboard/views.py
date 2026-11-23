@@ -111,7 +111,7 @@ def item_edit(request, pk):
         form = ItemForm(request.POST, request.FILES, instance=item)
         if form.is_valid():
             item = form.save(commit=False)
-            if not original_humanurl:
+            if not original_humanurl and not item.humanurl:
                 item.humanurl = build_unique_humanurl(original_title, exclude_pk=item.pk)
             md_file = form.cleaned_data.get('md_file')
             if md_file:
