@@ -71,7 +71,7 @@
                             <a href="{% url 'item_list' %}" class="nav-link{% if request.resolver_match.url_name == 'item_list' %} active{% endif %}"><i class="fa-solid fa-house me-2" aria-hidden="true"></i>Главная</a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'item_detail' pk=1 %}" class="nav-link"><i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>Резюме</a>
+                            <a href="{% url 'item_detail_legacy' pk=1 %}" class="nav-link"><i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>Резюме</a>
                         </li>
                         <li class="nav-item">
                             <a href="{% url 'feedback' %}" class="nav-link{% if request.resolver_match.url_name == 'feedback' %} active{% endif %}"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Обратная связь</a>

@@ -1,5 +1,5 @@
 from django import forms
-from .models import Item, Comment, HomePageSEO
+from .models import Item, Comment, HomePageSEO, transliterate_to_humanurl
 from formapp.formsCustom import CustomModelForm
 
 
@@ -7,6 +7,14 @@ class ItemForm(CustomModelForm):
     SEO_FIELD_NAMES = (
         'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
         'robots', 'og_title', 'og_description', 'og_image',
+    )
+
+    humanurl = forms.CharField(
+        label='ЧПУ (адрес страницы)',
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'адрес-страницы'}),
+        help_text='Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется.',
     )
 
     md_file = forms.FileField(
@@ -19,12 +27,13 @@ class ItemForm(CustomModelForm):
     class Meta:
         model = Item
         fields = [
-            'title', 'description', 'cover', 'text', 'show_toc', 'md_file',
+            'title', 'humanurl', 'description', 'cover', 'text', 'show_toc', 'md_file',
             'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
             'robots', 'og_title', 'og_description', 'og_image',
         ]
         icons = {
             'title': 'fa-solid fa-heading',
+            'humanurl': 'fa-solid fa-link',
             'description': 'fa-solid fa-align-left',
             'cover': 'fa-solid fa-image',
             'text': 'fa-solid fa-file-lines',
@@ -61,6 +70,16 @@ class ItemForm(CustomModelForm):
 
     def has_seo_errors(self):
         return any(self[name].errors for name in self.SEO_FIELD_NAMES)
+
+    def clean_humanurl(self):
+        value = self.cleaned_data.get('humanurl')
+        if not value:
+            return None
+        humanurl = transliterate_to_humanurl(value)
+        other_items = Item.objects.exclude(pk=self.instance.pk).only('humanurl', 'title')
+        if any(item.url_slug == humanurl for item in other_items):
+            raise forms.ValidationError('Такой адрес уже используется другим материалом.')
+        return humanurl
 
     def clean_md_file(self):
         f = self.cleaned_data.get('md_file')

@@ -1,7 +1,9 @@
 import os
 import hashlib
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 
 
 def item_cover_upload(instance, filename):
@@ -18,9 +20,52 @@ ROBOTS_CHOICES = [
     ('noindex,nofollow', 'noindex, nofollow'),
 ]
 
+TRANSLITERATION_MAP = str.maketrans({
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+    'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch',
+    'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+})
+RESERVED_HUMANURLS = {'aboard', 'add', 'feedback', 'moderation', 'seo'}
+
+
+def transliterate_to_humanurl(value):
+    value = str(value).lower().translate(TRANSLITERATION_MAP).replace('_', '-')
+    humanurl = slugify(value)[:255].strip('-')
+    if not humanurl:
+        humanurl = 'material'
+    if humanurl.isdigit() or humanurl in RESERVED_HUMANURLS:
+        humanurl = f'material-{humanurl}'[:255].rstrip('-')
+    return humanurl
+
+
+def build_unique_humanurl(value, exclude_pk=None):
+    base = transliterate_to_humanurl(value)
+    items = Item.objects.exclude(pk=exclude_pk).only('humanurl', 'title')
+    existing = {item.url_slug for item in items}
+    if base not in existing:
+        return base
+
+    number = 2
+    while True:
+        suffix = f'-{number}'
+        humanurl = f'{base[:255 - len(suffix)].rstrip("-")}{suffix}'
+        if humanurl not in existing:
+            return humanurl
+        number += 1
+
 
 class Item(models.Model):
     title = models.CharField("Заголовок", max_length=255)
+    humanurl = models.SlugField(
+        "ЧПУ (адрес страницы)",
+        max_length=255,
+        blank=True,
+        null=True,
+        unique=True,
+        help_text="Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется.",
+    )
     description = models.CharField("Описание", max_length=500)
     cover = models.FileField("Обложка", upload_to=item_cover_upload, blank=True, null=True)
     text = models.TextField("Текст", blank=True)
@@ -41,6 +86,22 @@ class Item(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Элемент'
         verbose_name_plural = 'Элементы'
+
+    @property
+    def url_slug(self):
+        return self.humanurl or transliterate_to_humanurl(self.title)
+
+    def get_absolute_url(self):
+        return reverse('item_detail', kwargs={'humanurl': self.url_slug})
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            self.humanurl = build_unique_humanurl(self.humanurl or self.title, exclude_pk=self.pk)
+        elif self.humanurl:
+            self.humanurl = transliterate_to_humanurl(self.humanurl)
+        else:
+            self.humanurl = None
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title

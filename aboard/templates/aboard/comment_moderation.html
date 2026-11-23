@@ -18,7 +18,7 @@
                     <span class="text-secondary small ms-md-auto">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
                 </div>
                 <div class="mb-3">
-                    <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i><a href="{% url 'item_detail' comment.item.pk %}">{{ comment.item.title }}</a>
+                    <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i><a href="{% url 'item_detail' humanurl=comment.item.url_slug %}">{{ comment.item.title }}</a>
                 </div>
                 <div class="p-3 rounded bg-light mb-3">{{ comment.text|linebreaks }}</div>
                 <form method="POST" class="d-flex flex-wrap gap-2">

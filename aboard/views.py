@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 import logging
 from account.views import check_admin_access
-from .models import Item, Comment, HomePageSEO
+from .models import Item, Comment, HomePageSEO, build_unique_humanurl
 from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm
 
 logger = logging.getLogger(__name__)
@@ -105,10 +105,14 @@ def item_create(request):
 @check_admin_access
 def item_edit(request, pk):
     item = get_object_or_404(Item, pk=pk)
+    original_humanurl = item.humanurl
+    original_title = item.title
     if request.method == 'POST':
         form = ItemForm(request.POST, request.FILES, instance=item)
         if form.is_valid():
             item = form.save(commit=False)
+            if not original_humanurl:
+                item.humanurl = build_unique_humanurl(original_title, exclude_pk=item.pk)
             md_file = form.cleaned_data.get('md_file')
             if md_file:
                 item.text = md_file.read().decode('utf-8')
@@ -158,8 +162,22 @@ def item_download_text(request, pk):
     return response
 
 
-def item_detail(request, pk):
+def item_detail_legacy(request, pk):
     item = get_object_or_404(Item, pk=pk)
+    if item.is_deleted and not request.user.is_authenticated:
+        raise Http404('Материал удалён.')
+    return redirect(item, permanent=True)
+
+
+def item_detail(request, humanurl):
+    item = Item.objects.filter(humanurl=humanurl).first()
+    if item is None:
+        item = next(
+            (candidate for candidate in Item.objects.filter(humanurl__isnull=True) if candidate.url_slug == humanurl),
+            None,
+        )
+    if item is None:
+        raise Http404('Материал не найден.')
     if item.is_deleted and not request.user.is_authenticated:
         raise Http404('Материал удалён.')
     comments = item.comments.filter(is_approved=True)
@@ -173,7 +191,7 @@ def item_detail(request, pk):
             comment.save()
             site_url = request.build_absolute_uri('/')[:-1]
             moderation_url = request.build_absolute_uri('/aboard/moderation/')
-            item_url = request.build_absolute_uri(f'/aboard/{item.pk}/')
+            item_url = request.build_absolute_uri(item.get_absolute_url())
             html_message = render_to_string('aboard/emails/comment_new.html', {
                 'comment': comment,
                 'item': item,
@@ -287,7 +305,7 @@ def comment_moderation(request):
             comment.save()
             if comment.author_email:
                 site_url = request.build_absolute_uri('/')[:-1]
-                item_url = request.build_absolute_uri(f'/aboard/{comment.item.pk}/')
+                item_url = request.build_absolute_uri(comment.item.get_absolute_url())
                 html_message = render_to_string('aboard/emails/comment_approved.html', {
                     'comment': comment,
                     'item_url': item_url,

@@ -18,7 +18,7 @@
                 <button type="submit" class="btn btn-danger"{% if item.is_deleted %} disabled{% endif %}>
                     <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>Пометить удалённым
                 </button>
-                <a href="{% url 'item_detail' item.pk %}" class="btn btn-outline-secondary">Отмена</a>
+                <a href="{% url 'item_detail' humanurl=item.url_slug %}" class="btn btn-outline-secondary">Отмена</a>
             </form>
         </div>
     </div>

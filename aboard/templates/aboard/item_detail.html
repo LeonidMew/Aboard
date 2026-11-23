@@ -93,6 +93,50 @@
 <script nonce="{{ request.csp_nonce }}">
 $(function() {
     $('html, body').scrollTop($('main').offset().top - 10);
+
+    var $headings = $('.item-detail-text').find('h1, h2, h3, h4, h5, h6');
+    var $headingLine = $('<div class="sticky-heading-line" aria-hidden="true"></div>').appendTo('body');
+
+    function updateStickyHeadingLine() {
+        var stuckHeadings = [];
+        var activeHeadings = [];
+
+        $headings.each(function() {
+            var rect = this.getBoundingClientRect();
+            var stickyTop = parseFloat($(this).css('top')) || 0;
+            if (Math.abs(rect.top - stickyTop) <= 1) {
+                var level = parseInt(this.tagName.substring(1), 10);
+                stuckHeadings.push(this);
+                activeHeadings = activeHeadings.filter(function(heading) {
+                    return heading.level < level;
+                });
+                activeHeadings.push({element: this, level: level});
+            }
+        });
+
+        var activeElements = activeHeadings.map(function(heading) {
+            return heading.element;
+        });
+        $headings.removeClass('is-stuck is-sticky-stale');
+        $(stuckHeadings).addClass('is-stuck');
+        $(stuckHeadings).each(function() {
+            if (activeElements.indexOf(this) === -1) {
+                $(this).addClass('is-sticky-stale');
+            }
+        });
+        $headingLine.hide();
+        if (activeHeadings.length) {
+            var bottomRect = activeHeadings[activeHeadings.length - 1].element.getBoundingClientRect();
+            $headingLine.css({
+                left: bottomRect.left + 'px',
+                top: bottomRect.bottom + 'px',
+                width: bottomRect.width + 'px'
+            }).show();
+        }
+    }
+
+    $(window).on('scroll resize', updateStickyHeadingLine);
+    updateStickyHeadingLine();
 });
 {% if request.GET.submitted %}
 $(function() {
