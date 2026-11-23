@@ -1,0 +1,16 @@
+# Локальные артефакты в контекст сборки не попадают (Dokku собирает из
+# git-репозитория, локально это ещё и ускоряет docker build).
+# Внимание: паттерны с ведущим / — только корневые каталоги; статика
+# приложений (aboard/static, formapp/static, ...) в образ ОБЯЗАНА попасть.
+/.git
+/.venv
+/.python-*/
+/.python-build/
+/database/
+/media/
+/static/
+/pyc.cache/
+/Files/
+/.gigacode/
+__pycache__/
+*.pyc

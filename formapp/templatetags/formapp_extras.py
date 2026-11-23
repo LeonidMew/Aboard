@@ -1,8 +1,22 @@
+import json
+
 from django import template
+from django.core.serializers.json import DjangoJSONEncoder
 from django.utils.safestring import mark_safe
 import markdown as md_lib
 
 register = template.Library()
+
+
+@register.filter
+def json_ld(value):
+    escaped_json = json.dumps(value, cls=DjangoJSONEncoder).translate({
+        ord('<'): '\\u003C',
+        ord('>'): '\\u003E',
+        ord('&'): '\\u0026',
+    })
+    return mark_safe(escaped_json)
+
 
 @register.filter
 def get_attribute(obj, attr):

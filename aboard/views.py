@@ -1,18 +1,88 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse
-from django.core.mail import send_mail
+from django.http import HttpResponse, Http404
+from django.core.mail import send_mail, EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.conf import settings
 from django.contrib import messages
+from django.templatetags.static import static
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+import logging
 from account.views import check_admin_access
-from .models import Item, Comment
-from .forms import ItemForm, CommentForm, FeedbackForm
+from .models import Item, Comment, HomePageSEO
+from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm
+
+logger = logging.getLogger(__name__)
+
+
+def homepage_seo_context(request, seo_settings):
+    if seo_settings is None:
+        return {}
+
+    site_url = request.build_absolute_uri('/')
+    title = seo_settings.seo_title or 'LeonidMew'
+    description = seo_settings.seo_description
+    og_image = request.build_absolute_uri(seo_settings.og_image.url) if seo_settings.og_image else ''
+    page_url = seo_settings.canonical_url or request.build_absolute_uri(request.path)
+    structured_data = {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        'name': title,
+        'url': page_url,
+        'inLanguage': 'ru-RU',
+        'isPartOf': {
+            '@type': 'WebSite',
+            'name': 'LeonidMew',
+            'url': site_url,
+        },
+    }
+    if description:
+        structured_data['description'] = description
+    if og_image:
+        structured_data['image'] = [og_image]
+
+    return {
+        'title': seo_settings.seo_title,
+        'description': description,
+        'keywords': seo_settings.seo_keywords,
+        'robots': seo_settings.robots,
+        'canonical_url': seo_settings.canonical_url,
+        'og_title': seo_settings.og_title or title,
+        'og_description': seo_settings.og_description or description,
+        'og_image': og_image,
+        'og_image_alt': seo_settings.og_title or title,
+        'og_type': 'website',
+        'twitter_card': 'summary_large_image' if og_image else 'summary',
+        'structured_data': structured_data,
+    }
 
 
 def item_list(request):
     items = Item.objects.all()
-    context = {'items': items}
+    if not request.user.is_authenticated:
+        items = items.filter(is_deleted=False)
+    seo_settings = HomePageSEO.objects.first()
+    context = {'items': items, 'seo': homepage_seo_context(request, seo_settings)}
     return render(request, 'aboard/item_list.html', context)
+
+
+@check_admin_access
+def homepage_seo_edit(request):
+    seo_settings = HomePageSEO.objects.first()
+    if request.method == 'POST':
+        form = HomePageSEOForm(request.POST, request.FILES, instance=seo_settings)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'SEO главной страницы сохранено.')
+            return redirect('item_list')
+    else:
+        form = HomePageSEOForm(instance=seo_settings)
+    context = {
+        'form': form,
+        'form_title': 'SEO главной страницы',
+        'page': {'title': 'SEO главной страницы'},
+    }
+    return render(request, 'formapp/form_generic.html', context)
 
 
 @check_admin_access
@@ -51,6 +121,35 @@ def item_edit(request, pk):
 
 
 @check_admin_access
+def item_delete(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    if request.method == 'POST':
+        if not item.is_deleted:
+            item.is_deleted = True
+            item.deleted_at = timezone.now()
+            item.save(update_fields=['is_deleted', 'deleted_at'])
+        messages.success(request, f'Материал «{item.title}» помечен как удалённый.')
+        return redirect('item_list')
+    context = {
+        'item': item,
+        'page': {'title': f'Удаление: {item.title}'},
+    }
+    return render(request, 'aboard/item_confirm_delete.html', context)
+
+
+@check_admin_access
+@require_POST
+def item_restore(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    if item.is_deleted:
+        item.is_deleted = False
+        item.deleted_at = None
+        item.save(update_fields=['is_deleted', 'deleted_at'])
+    messages.success(request, f'Материал «{item.title}» восстановлен.')
+    return redirect('item_list')
+
+
+@check_admin_access
 def item_download_text(request, pk):
     item = get_object_or_404(Item, pk=pk)
     filename = f"{item.pk}_{item.title}.md"
@@ -61,6 +160,8 @@ def item_download_text(request, pk):
 
 def item_detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
+    if item.is_deleted and not request.user.is_authenticated:
+        raise Http404('Материал удалён.')
     comments = item.comments.filter(is_approved=True)
     if request.method == 'POST':
         comment_form = CommentForm(request.POST)
@@ -80,23 +181,96 @@ def item_detail(request, pk):
                 'moderation_url': moderation_url,
                 'site_url': site_url,
             })
-            send_mail(
+            email_msg = EmailMultiAlternatives(
                 'Новый комментарий на модерацию',
                 f'Новый комментарий от {comment.author_name} ({comment.author_email or "без email"}) к элементу: {item.title}',
                 settings.DEFAULT_FROM_EMAIL,
                 [settings.MODERATOR_EMAIL],
-                fail_silently=True,
-                html_message=html_message,
+                reply_to=[comment.author_email] if comment.author_email else None,
             )
+            email_msg.attach_alternative(html_message, 'text/html')
+            email_msg.send(fail_silently=True)
             comment_form = CommentForm()
             return redirect(f'{request.path}?submitted=1')
     else:
         comment_form = CommentForm()
+    site_url = request.build_absolute_uri('/')
+    page_url = item.canonical_url or request.build_absolute_uri(request.path)
+    og_image = request.build_absolute_uri(item.og_image.url) if item.og_image else (request.build_absolute_uri(item.cover.url) if item.cover else '')
+    og_title = item.og_title or item.title
+    og_description = item.og_description or item.description
+    article_data = {
+        '@type': 'Article',
+        'headline': item.seo_title or item.title,
+        'description': item.seo_description or item.description,
+        'datePublished': item.created_at.isoformat(),
+        'inLanguage': 'ru-RU',
+        'mainEntityOfPage': {
+            '@type': 'WebPage',
+            '@id': page_url,
+        },
+        'author': {
+            '@type': 'Person',
+            'name': 'LeonidMew',
+            'url': site_url,
+        },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'LeonidMew',
+            'logo': {
+                '@type': 'ImageObject',
+                'url': request.build_absolute_uri(static('aboard/i/favicon.png')),
+            },
+        },
+    }
+    if og_image:
+        article_data['image'] = [og_image]
+    if item.seo_keywords:
+        article_data['keywords'] = item.seo_keywords
+
+    structured_data = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            article_data,
+            {
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    {
+                        '@type': 'ListItem',
+                        'position': 1,
+                        'name': 'Главная',
+                        'item': site_url,
+                    },
+                    {
+                        '@type': 'ListItem',
+                        'position': 2,
+                        'name': item.title,
+                        'item': page_url,
+                    },
+                ],
+            },
+        ],
+    }
     context = {
         'item': item,
         'comments': comments,
         'comment_form': comment_form,
         'page': {'title': item.title},
+        'seo': {
+            'title': item.seo_title,
+            'description': item.seo_description,
+            'keywords': item.seo_keywords,
+            'robots': item.robots,
+            'canonical_url': item.canonical_url,
+            'og_title': og_title,
+            'og_description': og_description,
+            'og_image': og_image,
+            'og_image_alt': og_title,
+            'og_type': 'article',
+            'og_published_time': item.created_at.isoformat(),
+            'twitter_card': 'summary_large_image' if og_image else 'summary',
+            'structured_data': structured_data,
+        },
     }
     return render(request, 'aboard/item_detail.html', context)
 
@@ -150,14 +324,26 @@ def feedback(request):
                 'message': message,
                 'site_url': site_url,
             })
-            send_mail(
+            email_msg = EmailMultiAlternatives(
                 'Новое сообщение обратной связи',
                 f'От: {name} ({email})\n\n{message}',
                 settings.DEFAULT_FROM_EMAIL,
                 [settings.MODERATOR_EMAIL],
-                fail_silently=True,
-                html_message=html_message,
+                reply_to=[email],
             )
+            email_msg.attach_alternative(html_message, 'text/html')
+            try:
+                email_msg.send(fail_silently=False)
+            except Exception:
+                logger.exception('Не удалось отправить письмо обратной связи')
+                context = {
+                    'form': form,
+                    'form_title': 'Обратная связь',
+                    'page_title': 'Обратная связь',
+                    'mail_error': True,
+                    'moderator_email': settings.MODERATOR_EMAIL,
+                }
+                return render(request, 'aboard/feedback.html', context)
             return redirect(f'{request.path}?submitted=1')
     else:
         form = FeedbackForm()

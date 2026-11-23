@@ -1,0 +1,23 @@
+{% if field.field.widget_name == 'CheckboxInput' %}
+<div class="form-check form-switch mb-3 field-wrapper field-wrapper-{{ field.field.widget_name }}">
+    {{ field }}
+    {% if field.field.icon %}<i class="field_icon {{ field.field.icon }}" aria-hidden="true"></i>{% endif %}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.field.subheader %}
+    <div class="form-field-subheader">{{ field.field.subheader }}</div>
+    {% endif %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+    <div class="form-field-error invalid-feedback d-block">{% if field.errors %}{{ field.errors }}{% endif %}</div>
+</div>
+{% else %}
+<div class="field-wrapper field-wrapper-{{ field.field.widget_name }}">
+    {% if field.field.icon %}<i class="field_icon {{ field.field.icon }}" aria-hidden="true"></i>{% endif %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.field.subheader %}
+    <div class="form-field-subheader">{{ field.field.subheader }}</div>
+    {% endif %}
+    <div class="form-field form-field-{{ field.field.widget_name }}">{{ field }}</div>
+    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+    <div class="form-field-error invalid-feedback d-block">{% if field.errors %}{{ field.errors }}{% endif %}</div>
+</div>
+{% endif %}

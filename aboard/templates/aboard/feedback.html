@@ -1,39 +1,25 @@
 {% extends "formapp/base.html" %}
-{% load static %}
 
-{% block contentHead %}
-<link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
-{% endblock %}
-
-{% block content %}
-<div class="table-container">
-    <h1><i class="fa-solid fa-paper-plane"></i> Обратная связь</h1>
-    <form method="POST" class="form-tag">
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="form-field-error">{{ form.non_field_errors }}</div>
+{% block contentForm %}
+<div class="form-card">
+    <div class="card-body p-4 p-md-5">
+        <p class="page-eyebrow">Контакты</p>
+        <h1 class="h3 mb-4"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Обратная связь</h1>
+        {% if mail_error %}
+        <div class="alert alert-danger" role="alert">
+            Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз позже или напишите напрямую на {{ moderator_email }}.
+        </div>
         {% endif %}
-        {% for field in form %}
-            <div class="field-wrapper field-wrapper-{{ field.field.widget_name }}" style="margin-bottom: 1rem;">
-                {% if field.field.icon %}<i class="field_icon {{ field.field.icon }}"></i>{% endif %}
-                {{ field.label_tag }}
-                <div class="form-field form-field-{{ field.field.widget_name }}">{{ field }}</div>
-                {% if field.errors %}
-                    <div class="form-field-error">{{ field.errors }}</div>
-                {% endif %}
-                <div class="form-field-error"></div>
-            </div>
-        {% endfor %}
-        <button type="submit">Отправить</button>
-    </form>
+        <form method="POST" class="form-tag">
+            {% include "formapp/formfields.html" %}
+            <button type="submit" class="btn btn-primary mt-2"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Отправить</button>
+        </form>
+    </div>
 </div>
 {% endblock %}
 
 {% block extraScripts %}
 <script nonce="{{ request.csp_nonce }}">
-$(function() {
-    $('html, body').scrollTop($('main').offset().top - 10);
-});
 {% if request.GET.submitted %}
 $(function() {
     showInfoPopup('Сообщение отправлено. Спасибо за обратную связь!');

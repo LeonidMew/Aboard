@@ -1,28 +1,51 @@
-// popup.js
-function showPopup(message, callback) {
-    $('#popup-message').text(message);
-    $('#popup-overlay').addClass('visible');
+(function() {
+    var modalElement = document.getElementById('popup-overlay');
+    var messageElement = document.getElementById('popup-message');
+    var confirmButton = document.getElementById('popup-confirm');
+    var cancelButton = document.getElementById('popup-cancel');
+    var confirmHandler = null;
+    var cancelHandler = null;
 
-    $('#popup-confirm').off('click').on('click', function() {
-        $('#popup-overlay').removeClass('visible');
-        if (callback) callback(true);
+    function modal() {
+        return bootstrap.Modal.getOrCreateInstance(modalElement);
+    }
+
+    function resetButtons() {
+        confirmButton.textContent = 'Да';
+        cancelButton.hidden = false;
+    }
+
+    window.showPopup = function(message, callback) {
+        resetButtons();
+        messageElement.textContent = message;
+        confirmHandler = function() {
+            if (callback) callback(true);
+        };
+        cancelHandler = function() {
+            if (callback) callback(false);
+        };
+        modal().show();
+    };
+
+    window.showInfoPopup = function(message) {
+        resetButtons();
+        messageElement.textContent = message;
+        confirmButton.textContent = 'ОК';
+        cancelButton.hidden = true;
+        confirmHandler = null;
+        cancelHandler = null;
+        modal().show();
+    };
+
+    confirmButton.addEventListener('click', function() {
+        modal().hide();
+        if (confirmHandler) confirmHandler();
     });
 
-    $('#popup-cancel').off('click').on('click', function() {
-        $('#popup-overlay').removeClass('visible');
-        if (callback) callback(false);
+    cancelButton.addEventListener('click', function() {
+        modal().hide();
+        if (cancelHandler) cancelHandler();
     });
-}
 
-function showInfoPopup(message) {
-    $('#popup-message').text(message);
-    $('#popup-cancel').hide();
-    $('#popup-confirm').text('ОК');
-    $('#popup-overlay').addClass('visible');
-
-    $('#popup-confirm').off('click').on('click', function() {
-        $('#popup-overlay').removeClass('visible');
-        $('#popup-cancel').show();
-        $('#popup-confirm').text('Да');
-    });
-}
+    modalElement.addEventListener('hidden.bs.modal', resetButtons);
+})();

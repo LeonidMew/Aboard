@@ -1,0 +1,26 @@
+{% extends "formapp/base.html" %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="form-card">
+        <div class="card-body p-4 p-md-5">
+            <i class="fa-solid fa-trash-can display-5 text-danger mb-3" aria-hidden="true"></i>
+            <h1 class="h3 mb-3">Пометить материал удалённым?</h1>
+            <p class="lead fs-6">{{ item.title }}</p>
+            <div class="alert alert-warning" role="alert">
+                Материал останется в базе данных. Он будет скрыт от обычных посетителей, но останется доступен авторизованным пользователям.
+            </div>
+            {% if item.is_deleted %}
+            <div class="alert alert-info" role="alert">Материал уже помечен как удалённый.</div>
+            {% endif %}
+            <form method="POST" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger"{% if item.is_deleted %} disabled{% endif %}>
+                    <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>Пометить удалённым
+                </button>
+                <a href="{% url 'item_detail' item.pk %}" class="btn btn-outline-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

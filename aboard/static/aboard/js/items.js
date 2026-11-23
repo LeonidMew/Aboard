@@ -1,10 +1,16 @@
 document.addEventListener('DOMContentLoaded', function() {
-    var cards = document.querySelectorAll('.item-card-link');
-    cards.forEach(function(card) {
-        card.addEventListener('click', function(e) {
-            var href = card.dataset.href;
-            if (href && !e.target.closest('.action-button')) {
-                window.location.href = href;
+    document.querySelectorAll('.item-card-link').forEach(function(card) {
+        function openCard(event) {
+            if (!event.target.closest('a, button')) {
+                window.location.href = card.dataset.href;
+            }
+        }
+
+        card.addEventListener('click', openCard);
+        card.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openCard(event);
             }
         });
     });

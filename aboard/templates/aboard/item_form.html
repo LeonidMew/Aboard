@@ -1,17 +1,80 @@
 {% extends "formapp/base.html" %}
+{% load static %}
 
 {% block contentForm %}
-<div class="form-container">
-    <h2>{% if page_icon %}<i class="{{ page_icon }}"></i> {% endif %}{{ form_title }}</h2>
-    <form method="POST" class="form-tag" enctype="multipart/form-data">
-        {% if form.instance.pk and form.instance.cover %}
-            <div style="margin-bottom: 1rem;">
-                <p><b>Текущая обложка:</b></p>
-                <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.title }}" style="max-width:200px;max-height:200px;object-fit:cover;border-radius:4px;">
+<div class="form-card">
+    <div class="card-body p-4 p-md-5">
+        <p class="page-eyebrow">Редактор</p>
+        <h1 class="h3 mb-4">{% if page_icon %}<i class="{{ page_icon }} me-2" aria-hidden="true"></i>{% endif %}{{ form_title }}</h1>
+        <form method="POST" class="form-tag" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% if form.instance.pk and form.instance.cover %}
+            <div class="mb-4">
+                <p class="form-label">Текущая обложка</p>
+                <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.title }}" class="img-thumbnail current-cover">
             </div>
-        {% endif %}
-        {% include "formapp/formfields.html" %}
-        <button type="submit">Сохранить</button>
-    </form>
+            {% endif %}
+
+            {% for field in form.main_fields %}
+                {% include "formapp/formfield.html" %}
+            {% endfor %}
+
+            <div class="card mt-4 mb-4 border">
+                <div class="card-header bg-white p-0">
+                    <button class="btn btn-link w-100 text-start text-decoration-none p-3" type="button" data-bs-toggle="collapse" data-bs-target="#seo-fields" aria-expanded="{% if form.instance.pk or form.has_seo_errors %}true{% else %}false{% endif %}" aria-controls="seo-fields">
+                        <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>SEO и социальные сети
+                    </button>
+                </div>
+                <div class="collapse{% if form.instance.pk or form.has_seo_errors %} show{% endif %}" id="seo-fields">
+                    <div class="card-body border-top">
+                        <p class="text-secondary small mb-4">Все поля необязательны. Пустые значения не выводятся в код страницы.</p>
+                        <div class="search-result-preview mb-4">
+                            <p class="form-label">Предпросмотр поискового сниппета</p>
+                            <div class="search-result-card">
+                                <div class="search-result-site">
+                                    <img src="{% static 'aboard/i/favicon.png' %}" alt="" width="30" height="30">
+                                    <div>
+                                        <span>LeonidMew</span>
+                                        <small id="search-preview-url">{{ request.scheme }}://{{ request.get_host }}/…</small>
+                                    </div>
+                                </div>
+                                <div class="search-result-title" id="search-preview-title">{{ form.seo_title.value|default:form.instance.title|default:"Заголовок материала" }}</div>
+                                <p class="search-result-description" id="search-preview-description">{{ form.seo_description.value|default:form.instance.description|default:"Краткое описание материала для поисковой выдачи." }}</p>
+                            </div>
+                        </div>
+                        {% for field in form.seo_fields %}
+                            {% include "formapp/formfield.html" %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Сохранить</button>
+                <a href="{% url 'item_list' %}" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
 </div>
+{% endblock %}
+
+{% block extraScripts %}
+<script nonce="{{ request.csp_nonce }}">
+$(function() {
+    function updateSearchPreview() {
+        var title = $('#id_seo_title').val() || $('#id_title').val() || 'Заголовок материала';
+        var description = $('#id_seo_description').val() || $('#id_description').val() || 'Краткое описание материала для поисковой выдачи.';
+        var url = $('#id_canonical_url').val() || '{{ request.scheme }}://{{ request.get_host }}/…';
+
+        $('#search-preview-title').text(title);
+        $('#search-preview-description').text(description);
+        $('#search-preview-url').text(url);
+    }
+
+    $('#id_title, #id_description, #id_seo_title, #id_seo_description, #id_canonical_url').on('input', updateSearchPreview);
+});
+</script>
 {% endblock %}

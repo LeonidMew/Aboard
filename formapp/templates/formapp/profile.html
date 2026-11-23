@@ -1,12 +1,13 @@
 {% extends "formapp/base.html" %}
+
 {% block contentForm %}
-<div class="form-container">
-    <h2>Заполните форму своими данными:</h2>
-    <form action="{% url 'profile' %}" method="POST" class="form-tag" enctype="multipart/form-data">
-
-        {% include "formapp/formfields.html" %}
-
-        <button type="submit">Сохранить</button>
-    </form>
+<div class="form-card">
+    <div class="card-body p-4 p-md-5">
+        <h1 class="h3 mb-4">Заполните форму своими данными</h1>
+        <form action="{% url 'profile' %}" method="POST" class="form-tag" enctype="multipart/form-data">
+            {% include "formapp/formfields.html" %}
+            <button type="submit" class="btn btn-primary mt-2">Сохранить</button>
+        </form>
+    </div>
 </div>
 {% endblock %}

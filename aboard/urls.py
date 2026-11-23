@@ -1,12 +1,18 @@
 from django.urls import path
-from .views import item_list, item_create, item_edit, item_detail, item_download_text, comment_moderation, feedback
+from .views import (
+    item_list, item_create, item_edit, item_delete, item_restore, item_detail, item_download_text,
+    comment_moderation, feedback, homepage_seo_edit,
+)
 
 urlpatterns = [
     path('', item_list, name='item_list'),
     path('add/', item_create, name='item_create'),
+    path('seo/edit/', homepage_seo_edit, name='homepage_seo_edit'),
     path('moderation/', comment_moderation, name='comment_moderation'),
     path('feedback/', feedback, name='feedback'),
     path('<int:pk>/edit/', item_edit, name='item_edit'),
+    path('<int:pk>/delete/', item_delete, name='item_delete'),
+    path('<int:pk>/restore/', item_restore, name='item_restore'),
     path('<int:pk>/download/', item_download_text, name='item_download_text'),
     path('<int:pk>/', item_detail, name='item_detail'),
 ]

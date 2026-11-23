@@ -1,9 +1,14 @@
 from django import forms
-from .models import Item, Comment
+from .models import Item, Comment, HomePageSEO
 from formapp.formsCustom import CustomModelForm
 
 
 class ItemForm(CustomModelForm):
+    SEO_FIELD_NAMES = (
+        'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
+        'robots', 'og_title', 'og_description', 'og_image',
+    )
+
     md_file = forms.FileField(
         label='Загрузить .md файл',
         required=False,
@@ -13,14 +18,49 @@ class ItemForm(CustomModelForm):
 
     class Meta:
         model = Item
-        fields = ['title', 'description', 'cover', 'text', 'show_toc']
-        icons = {'title': 'fa-solid fa-heading', 'description': 'fa-solid fa-align-left', 'cover': 'fa-solid fa-image', 'text': 'fa-solid fa-file-lines', 'show_toc': 'fa-solid fa-list', 'md_file': 'fa-solid fa-file-import'}
+        fields = [
+            'title', 'description', 'cover', 'text', 'show_toc', 'md_file',
+            'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
+            'robots', 'og_title', 'og_description', 'og_image',
+        ]
+        icons = {
+            'title': 'fa-solid fa-heading',
+            'description': 'fa-solid fa-align-left',
+            'cover': 'fa-solid fa-image',
+            'text': 'fa-solid fa-file-lines',
+            'show_toc': 'fa-solid fa-list',
+            'md_file': 'fa-solid fa-file-import',
+            'seo_title': 'fa-solid fa-magnifying-glass',
+            'seo_description': 'fa-solid fa-align-left',
+            'seo_keywords': 'fa-solid fa-tags',
+            'canonical_url': 'fa-solid fa-link',
+            'robots': 'fa-solid fa-robot',
+            'og_title': 'fa-solid fa-share-nodes',
+            'og_description': 'fa-solid fa-align-left',
+            'og_image': 'fa-solid fa-image',
+        }
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите заголовок'}),
             'description': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите описание'}),
             'cover': forms.FileInput(attrs={'class': 'form-control'}),
             'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'Введите текст'}),
+            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок для поисковых систем'}),
+            'seo_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'слово, фраза, ключевые слова'}),
+            'canonical_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://example.com/page/'}),
+            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок при публикации ссылки'}),
+            'og_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
         }
+
+    def main_fields(self):
+        return [self[name] for name in self.fields if name not in self.SEO_FIELD_NAMES]
+
+    def seo_fields(self):
+        return [self[name] for name in self.SEO_FIELD_NAMES]
+
+    def has_seo_errors(self):
+        return any(self[name].errors for name in self.SEO_FIELD_NAMES)
 
     def clean_md_file(self):
         f = self.cleaned_data.get('md_file')
@@ -28,6 +68,34 @@ class ItemForm(CustomModelForm):
             if not f.name.endswith('.md'):
                 raise forms.ValidationError('Можно загружать только файлы с расширением .md')
         return f
+
+
+class HomePageSEOForm(CustomModelForm):
+    class Meta:
+        model = HomePageSEO
+        fields = [
+            'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
+            'robots', 'og_title', 'og_description', 'og_image',
+        ]
+        icons = {
+            'seo_title': 'fa-solid fa-magnifying-glass',
+            'seo_description': 'fa-solid fa-align-left',
+            'seo_keywords': 'fa-solid fa-tags',
+            'canonical_url': 'fa-solid fa-link',
+            'robots': 'fa-solid fa-robot',
+            'og_title': 'fa-solid fa-share-nodes',
+            'og_description': 'fa-solid fa-align-left',
+            'og_image': 'fa-solid fa-image',
+        }
+        widgets = {
+            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок главной для поисковых систем'}),
+            'seo_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'слово, фраза, ключевые слова'}),
+            'canonical_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://example.com/'}),
+            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок при публикации ссылки'}),
+            'og_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+        }
 
 
 class CommentForm(CustomModelForm):
