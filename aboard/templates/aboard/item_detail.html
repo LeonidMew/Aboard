@@ -22,7 +22,7 @@
 
     <div class="item-detail">
         {% if item.cover %}
-        <div class="item-detail-cover float-lg-start me-lg-4 mb-3">
+        <div class="item-detail-cover float-lg-end ms-lg-4 mb-3">
             <img src="{{ item.cover.url }}" alt="{{ item.title }}" class="img-fluid rounded-3 shadow-sm">
         </div>
         {% endif %}
@@ -92,10 +92,26 @@
 {% block extraScripts %}
 <script nonce="{{ request.csp_nonce }}">
 $(function() {
-    $('html, body').scrollTop($('main').offset().top - 10);
-
     var $headings = $('.item-detail-text').find('h1, h2, h3, h4, h5, h6');
     var $headingLine = $('<div class="sticky-heading-line" aria-hidden="true"></div>').appendTo('body');
+
+    function updateStickyHeadingOffsets() {
+        var parentHeadings = [];
+
+        $headings.removeClass('is-stuck is-sticky-stale');
+        $headings.each(function() {
+            var level = parseInt(this.tagName.substring(1), 10);
+            parentHeadings = parentHeadings.filter(function(heading) {
+                return heading.level < level;
+            });
+
+            var top = parentHeadings.reduce(function(sum, heading) {
+                return sum + heading.height;
+            }, 0);
+            this.style.top = top + 'px';
+            parentHeadings.push({level: level, height: $(this).outerHeight()});
+        });
+    }
 
     function updateStickyHeadingLine() {
         var stuckHeadings = [];
@@ -135,7 +151,12 @@ $(function() {
         }
     }
 
-    $(window).on('scroll resize', updateStickyHeadingLine);
+    $(window).on('scroll', updateStickyHeadingLine);
+    $(window).on('resize', function() {
+        updateStickyHeadingOffsets();
+        updateStickyHeadingLine();
+    });
+    updateStickyHeadingOffsets();
     updateStickyHeadingLine();
 });
 {% if request.GET.submitted %}

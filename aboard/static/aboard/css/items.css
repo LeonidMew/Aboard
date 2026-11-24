@@ -107,6 +107,7 @@
 .item-detail-text h4,
 .item-detail-text h5,
 .item-detail-text h6 {
+    display: flow-root;
     position: sticky;
     margin: 1.5em 0 0.6em;
     padding: 0.75rem 0;
