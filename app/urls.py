@@ -21,7 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin-panel/', admin.site.urls),
     path('aboard/', include('aboard.urls')),
     path('form/', include('formapp.urls')),
     path('account/', include('account.urls')),
