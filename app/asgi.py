@@ -18,6 +18,9 @@ from starlette.staticfiles import StaticFiles
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'app.settings')
 
 django_application = get_asgi_application()
+if settings.DEBUG:
+    from django.contrib.staticfiles.handlers import ASGIStaticFilesHandler
+    django_application = ASGIStaticFilesHandler(django_application)
 
 from mcp_server.app import mcp_app
 
