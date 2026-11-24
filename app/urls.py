@@ -15,12 +15,22 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 from django.views.generic.base import RedirectView
 from django.conf import settings
 from django.conf.urls.static import static
+from aboard.sitemaps import HomeSitemap, ItemSitemap
+from app.views import robots_txt
+
+sitemaps = {
+    'home': HomeSitemap(),
+    'items': ItemSitemap(),
+}
 
 urlpatterns = [
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
+    path('robots.txt', robots_txt, name='robots_txt'),
     path('admin-panel/', admin.site.urls),
     path('aboard/', include('aboard.urls')),
     path('form/', include('formapp.urls')),

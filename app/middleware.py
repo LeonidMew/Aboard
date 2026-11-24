@@ -1,6 +1,20 @@
 import base64
 import os
 
+
+class SeoRobotsMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path_info
+        request.noindex = path.startswith('/account/') or path in {'/feedback/', '/aboard/feedback/'}
+        response = self.get_response(request)
+        if request.noindex:
+            response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
+
+
 class CspNonceMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

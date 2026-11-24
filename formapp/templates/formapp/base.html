@@ -10,7 +10,7 @@
     <title>{% if seo.title %}{{ seo.title }}{% elif page.title %}{{ page.title }}{% elif page_title %}{{ page_title }}{% elif form_title %}{{ form_title }}{% else %}LeonidMew{% endif %}</title>
     {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
     {% if seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
-    {% if seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}
+    {% if request.noindex %}<meta name="robots" content="noindex, nofollow">{% elif seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}
     {% if seo.canonical_url %}<link rel="canonical" href="{{ seo.canonical_url }}">{% endif %}
     {% if seo.og_title %}<meta property="og:title" content="{{ seo.og_title }}">{% endif %}
     {% if seo.og_description %}<meta property="og:description" content="{{ seo.og_description }}">{% endif %}
