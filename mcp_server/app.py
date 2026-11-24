@@ -1,6 +1,5 @@
 import json
 import logging
-from uuid import UUID
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
@@ -9,8 +8,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 
 from account.models import MCPAPIKey
-from .images import ImageUploadError, upload_ticket_image
-from .tools import TOOLS, ToolError, call_tool, serialize_image, tool_definitions
+from .tools import TOOLS, ToolError, call_tool, tool_definitions
 
 
 logger = logging.getLogger(__name__)
@@ -20,8 +18,18 @@ SUPPORTED_PROTOCOL_VERSIONS = {'2024-11-05', '2025-03-26', '2025-06-18'}
 SERVER_INFO = {'name': 'aboard', 'title': 'Aboard Materials MCP', 'version': '1.0.0'}
 INSTRUCTIONS = (
     'Работайте с материалами через material_* и с изображениями через image_*. '
-    'Для загрузки сначала создайте тикет, затем выполните HTTP PUT исходного файла на upload_url. '
-    'Все материалы и изображения общие для администраторов; тикеты доступны только их владельцу. '
+    'Для НОВОГО изображения строго соблюдайте последовательность: '
+    '1) вызовите image_upload_ticket_create с arguments={}; '
+    '2) покажите пользователю upload_url как ссылку и попросите открыть её в браузере, войти как владелец тикета, указать заголовок и выбрать файл. '
+    'upload_url относительный: добавьте схему и хост MCP endpoint. Не отправляйте файл, заголовок, multipart или байты через JSON-RPC и не делайте PUT/POST на upload_url от имени ИИ. '
+    'Создание тикета НЕ означает, что изображение загружено. '
+    '3) После подтверждения пользователя вызовите image_upload_ticket_get с UUID ticket_id. '
+    'Если status=active — форма ещё не завершена, снова покажите ту же ссылку и не создавайте дубль тикета. '
+    'Если status=expired — создайте новый тикет шагом 1. '
+    'Если status=used — возьмите числовой image_id и вызовите image_get. '
+    '4) Вставляйте в material_create или material_update готовое поле markdown из image_get. '
+    'Для поиска уже существующих изображений используйте image_list; редактирование — image_update; удаление — image_delete только после подтверждения пользователя. '
+    'Не путайте UUID ticket_id и числовой image_id. Все материалы и изображения общие для администраторов; тикеты доступны только их владельцу. '
     'Удаление материала обратимое, удаление изображения — нет.'
 )
 
@@ -179,39 +187,3 @@ async def mcp_session_endpoint(request: Request):
         'Сервер stateless и не открывает SSE-сессии: используйте POST с JSON-RPC. Ответы возвращаются как application/json.',
         status_code=405,
     )
-
-
-@mcp_app.put('/mcp/uploads/{ticket_id}')
-async def upload_image(ticket_id: UUID, request: Request):
-    if await authenticate_request(request) is None:
-        return unauthorized()
-    mime_type = request.headers.get('Content-Type', '').split(';', 1)[0].strip().lower()
-    if mime_type not in {'image/jpeg', 'image/png', 'image/webp'}:
-        return JSONResponse({'detail': 'Content-Type должен быть image/jpeg, image/png или image/webp.'}, status_code=415)
-    content_length = request.headers.get('Content-Length')
-    if content_length and content_length.isdigit() and int(content_length) > settings.MCP_IMAGE_MAX_UPLOAD_BYTES:
-        return JSONResponse({'detail': 'Размер файла превышает настроенный предел.'}, status_code=413)
-
-    chunks = []
-    size = 0
-    async for chunk in request.stream():
-        size += len(chunk)
-        if size > settings.MCP_IMAGE_MAX_UPLOAD_BYTES:
-            return JSONResponse({'detail': 'Размер файла превышает настроенный предел.'}, status_code=413)
-        chunks.append(chunk)
-    try:
-        image = await sync_to_async(upload_ticket_image, thread_sensitive=True)(
-            ticket_id,
-            request.state.mcp_user,
-            b''.join(chunks),
-        )
-    except ImageUploadError as exc:
-        return JSONResponse({'detail': exc.message}, status_code=exc.status_code)
-    except (ValueError, TypeError):
-        return JSONResponse({'detail': 'Некорректный UUID тикета.'}, status_code=400)
-    except Exception:
-        logger.exception('Ошибка загрузки изображения MCP по тикету %s', ticket_id)
-        return JSONResponse({'detail': 'Не удалось сохранить изображение. Подробности записаны в журнал сервера.'}, status_code=500)
-    result = serialize_image(image)
-    result['ticket_id'] = str(image.ticket_id)
-    return JSONResponse(result, status_code=201)

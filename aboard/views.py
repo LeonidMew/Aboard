@@ -10,8 +10,9 @@ from django.views.decorators.http import require_POST
 import logging
 from account.models import MCPAPIKey
 from account.views import check_admin_access
-from .models import Item, Comment, HomePageSEO, build_unique_humanurl
-from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm
+from .models import Item, Comment, HomePageSEO, MCPUploadTicket, build_unique_humanurl
+from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm, MCPImageUploadForm
+from mcp_server.images import ImageUploadError, upload_ticket_image
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +80,48 @@ def mcp_api_key_manage(request):
         'api_key': api_key,
         'raw_key': raw_key,
         'page': {'title': 'Ключ MCP API'},
+    })
+
+
+@check_admin_access
+def mcp_image_upload(request, ticket_id):
+    ticket = get_object_or_404(MCPUploadTicket, pk=ticket_id, user=request.user)
+    image = getattr(ticket, 'image', None)
+    if ticket.used_at is not None:
+        return render(request, 'aboard/mcp_image_upload.html', {
+            'ticket': ticket,
+            'image': image,
+            'page': {'title': 'Изображение загружено'},
+        }, status=200 if request.method == 'GET' else 409)
+    if ticket.is_expired:
+        return render(request, 'aboard/mcp_image_upload.html', {
+            'ticket': ticket,
+            'page': {'title': 'Тикет истёк'},
+        }, status=410)
+
+    if request.method == 'POST':
+        form = MCPImageUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            uploaded = form.cleaned_data['image']
+            try:
+                upload_ticket_image(
+                    ticket.pk,
+                    request.user,
+                    uploaded.read(),
+                    form.cleaned_data['title'],
+                    uploaded.name,
+                )
+            except ImageUploadError as exc:
+                form.add_error('image', exc.message)
+            else:
+                messages.success(request, 'Изображение подготовлено для веба и сохранено. Тикет использован.')
+                return redirect('mcp_image_upload', ticket_id=ticket.pk)
+    else:
+        form = MCPImageUploadForm()
+    return render(request, 'aboard/mcp_image_upload.html', {
+        'ticket': ticket,
+        'form': form,
+        'page': {'title': 'Загрузка изображения MCP'},
     })
 
 

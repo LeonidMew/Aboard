@@ -166,9 +166,9 @@ class MCPUploadTicket(models.Model):
         related_name='mcp_upload_tickets',
         verbose_name='Администратор',
     )
-    title = models.CharField('Заголовок изображения', max_length=255)
-    original_filename = models.CharField('Имя исходного файла', max_length=255)
-    expected_size = models.PositiveBigIntegerField('Ожидаемый размер в байтах')
+    title = models.CharField('Заголовок изображения', max_length=255, blank=True, default='')
+    original_filename = models.CharField('Имя исходного файла', max_length=255, blank=True, default='')
+    expected_size = models.PositiveBigIntegerField('Размер файла в байтах', blank=True, null=True)
     created_at = models.DateTimeField('Создан', auto_now_add=True)
     expires_at = models.DateTimeField('Истекает', default=mcp_upload_ticket_expiry)
     used_at = models.DateTimeField('Использован', blank=True, null=True)

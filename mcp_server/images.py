@@ -83,7 +83,13 @@ def prepare_image(data):
     )
 
 
-def upload_ticket_image(ticket_id, user, data):
+def upload_ticket_image(ticket_id, user, data, title, original_filename):
+    title = title.strip()
+    original_filename = original_filename.replace('\\', '/').rsplit('/', 1)[-1].strip()
+    if not title or len(title) > 255:
+        raise ImageUploadError('Укажите заголовок длиной от 1 до 255 символов.')
+    if not original_filename or len(original_filename) > 255:
+        raise ImageUploadError('Укажите имя файла длиной от 1 до 255 символов.')
     prepared = prepare_image(data)
     with transaction.atomic():
         ticket = MCPUploadTicket.objects.select_for_update().filter(id=ticket_id, user=user).first()
@@ -93,19 +99,14 @@ def upload_ticket_image(ticket_id, user, data):
             raise ImageUploadError('Тикет уже использован. Создайте новый тикет.', 409)
         if ticket.expires_at <= timezone.now():
             raise ImageUploadError('Срок действия тикета истёк. Создайте новый тикет.', 410)
-        if len(data) != ticket.expected_size:
-            raise ImageUploadError(
-                f'Размер файла не совпадает с тикетом: ожидалось {ticket.expected_size} байт, получено {len(data)}.',
-                400,
-            )
 
         image = MCPImage(
             ticket=ticket,
             uploaded_by=user,
-            title=ticket.title,
-            slug=build_unique_image_slug(ticket.title),
-            alt_text=ticket.title,
-            original_filename=ticket.original_filename,
+            title=title,
+            slug=build_unique_image_slug(title),
+            alt_text=title,
+            original_filename=original_filename,
             original_mime_type=prepared.original_mime_type,
             original_size=prepared.original_size,
             original_width=prepared.original_width,
@@ -119,8 +120,11 @@ def upload_ticket_image(ticket_id, user, data):
         try:
             image.file.save(f'{image.slug}.webp', ContentFile(prepared.content), save=False)
             image.save()
+            ticket.title = title
+            ticket.original_filename = original_filename
+            ticket.expected_size = len(data)
             ticket.used_at = timezone.now()
-            ticket.save(update_fields=['used_at'])
+            ticket.save(update_fields=['title', 'original_filename', 'expected_size', 'used_at'])
         except Exception:
             if image.file:
                 image.file.delete(save=False)

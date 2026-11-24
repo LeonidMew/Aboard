@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from .models import Item, Comment, HomePageSEO, transliterate_to_humanurl
 from formapp.formsCustom import CustomModelForm
 
@@ -115,6 +116,32 @@ class HomePageSEOForm(CustomModelForm):
             'og_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
         }
+
+
+class MCPImageUploadForm(forms.Form):
+    title = forms.CharField(
+        label='Заголовок изображения',
+        max_length=255,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: Схема работы сервиса'}),
+        help_text='Из заголовка формируются ЧПУ файла и начальный alt-текст.',
+    )
+    image = forms.FileField(
+        label='Файл изображения',
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'}),
+        help_text='JPEG, PNG или WebP без анимации. Изображение будет подготовлено для веба и сохранено как WebP.',
+    )
+
+    def clean_title(self):
+        return self.cleaned_data['title'].strip()
+
+    def clean_image(self):
+        uploaded = self.cleaned_data['image']
+        extension = uploaded.name.rsplit('.', 1)[-1].lower() if '.' in uploaded.name else ''
+        if extension not in {'jpg', 'jpeg', 'png', 'webp'}:
+            raise forms.ValidationError('Разрешены только файлы .jpg, .jpeg, .png и .webp.')
+        if uploaded.size > settings.MCP_IMAGE_MAX_UPLOAD_BYTES:
+            raise forms.ValidationError('Размер файла превышает 20 MiB.')
+        return uploaded
 
 
 class CommentForm(CustomModelForm):

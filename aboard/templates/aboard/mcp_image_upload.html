@@ -1,0 +1,53 @@
+{% extends "formapp/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                {% if ticket.used_at %}
+                <h1 class="h3 mb-3"><i class="fa-solid fa-circle-check me-2 text-success" aria-hidden="true"></i>Изображение загружено</h1>
+                <div class="alert alert-success">Тикет использован и не может загрузить другой файл.</div>
+                {% if image %}
+                <h2 class="h5">{{ image.title }}</h2>
+                <img src="{{ image.file.url }}" alt="{{ image.alt_text }}" class="img-fluid rounded mb-3">
+                <dl class="row">
+                    <dt class="col-sm-4">URL</dt>
+                    <dd class="col-sm-8 font-monospace text-break">{{ image.file.url }}</dd>
+                    <dt class="col-sm-4">Размер</dt>
+                    <dd class="col-sm-8">{{ image.width }} × {{ image.height }} px, WebP</dd>
+                </dl>
+                <label for="image-markdown" class="form-label">Markdown для материала</label>
+                <input id="image-markdown" type="text" class="form-control font-monospace" value="![{{ image.alt_text }}]({{ image.file.url }})" readonly>
+                {% else %}
+                <p>Запись изображения была удалена, но тикет остаётся использованным.</p>
+                {% endif %}
+                {% elif ticket.is_expired %}
+                <h1 class="h3 mb-3"><i class="fa-solid fa-clock me-2 text-danger" aria-hidden="true"></i>Тикет истёк</h1>
+                <div class="alert alert-danger mb-0">Срок загрузки по этой ссылке закончился. Создайте новый тикет через MCP-инструмент <code>image_upload_ticket_create</code>.</div>
+                {% else %}
+                <h1 class="h3 mb-3"><i class="fa-solid fa-image me-2" aria-hidden="true"></i>Загрузка изображения MCP</h1>
+                <p>Одноразовая форма действует до <strong>{{ ticket.expires_at|date:"d.m.Y H:i:s" }}</strong>. После успешной загрузки повторное использование ссылки невозможно.</p>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% if form.title.help_text %}<div class="form-text">{{ form.title.help_text }}</div>{% endif %}
+                        {% for error in form.title.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.image.id_for_label }}" class="form-label">{{ form.image.label }}</label>
+                        {{ form.image }}
+                        {% if form.image.help_text %}<div class="form-text">{{ form.image.help_text }}</div>{% endif %}
+                        {% for error in form.image.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload me-2" aria-hidden="true"></i>Загрузить и подготовить для веба</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

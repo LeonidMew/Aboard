@@ -2,6 +2,7 @@ import io
 import tempfile
 from pathlib import Path
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from fastapi.testclient import TestClient
@@ -62,20 +63,20 @@ class MCPTestCase(TransactionTestCase):
         self.assertFalse(result['isError'], result)
         return result['structuredContent']
 
-    def create_ticket(self, title, filename, content):
-        return self.tool_data('image_upload_ticket_create', {
+    def create_ticket(self):
+        return self.tool_data('image_upload_ticket_create')
+
+    def upload(self, ticket, title, filename, content, content_type='image/png', user=None):
+        self.client.force_login(user or self.user)
+        return self.client.post(ticket['upload_url'], {
             'title': title,
-            'filename': filename,
-            'file_size': len(content),
+            'image': SimpleUploadedFile(filename, content, content_type=content_type),
         })
 
-    def upload(self, ticket, content, content_type='image/png', api_key=None):
-        headers = {'Content-Type': content_type}
-        if api_key:
-            headers['Authorization'] = f'Bearer {api_key}'
-        else:
-            headers['Authorization'] = f'Bearer {self.raw_key}'
-        return self.mcp_client.put(ticket['upload_url'], content=content, headers=headers)
+    def uploaded_image(self, ticket):
+        status = self.tool_data('image_upload_ticket_get', {'ticket_id': ticket['ticket_id']})
+        self.assertEqual(status['status'], 'used')
+        return self.tool_data('image_get', {'image_id': status['image_id']})
 
     @staticmethod
     def image_bytes(width=900, height=450, image_format='PNG', color=(20, 120, 220, 180)):
@@ -100,6 +101,9 @@ class MCPTestCase(TransactionTestCase):
         self.assertEqual(result['protocolVersion'], '2025-06-18')
         self.assertEqual(result['serverInfo']['name'], 'aboard')
         self.assertIn('tools', result['capabilities'])
+        self.assertIn('image_upload_ticket_get', result['instructions'])
+        self.assertIn('status=used', result['instructions'])
+        self.assertIn('material_create', result['instructions'])
 
         tools = self.rpc('tools/list').json()['result']['tools']
         expected = {
@@ -112,6 +116,10 @@ class MCPTestCase(TransactionTestCase):
             self.assertGreater(len(item['description']), 250, item['name'])
             self.assertEqual(item['inputSchema']['type'], 'object', item['name'])
             self.assertIn('properties', item['inputSchema'], item['name'])
+            if item['name'].startswith('image_'):
+                self.assertIn('ВЫЗОВ', item['description'], item['name'])
+        create_schema = next(item for item in tools if item['name'] == 'image_upload_ticket_create')
+        self.assertIn('Пустой объект', create_schema['inputSchema']['description'])
 
     def test_json_rpc_errors_and_initialized_notification(self):
         response = self.rpc('unknown/method')
@@ -206,14 +214,20 @@ class MCPTestCase(TransactionTestCase):
 
     def test_image_upload_catalog_update_and_delete(self):
         content = self.image_bytes()
-        ticket = self.create_ticket('Схема работы', 'diagram.png', content)
+        ticket = self.create_ticket()
         self.assertEqual(ticket['status'], 'active')
-        self.assertEqual(ticket['method'], 'PUT')
+        self.assertEqual(ticket['method'], 'web_form')
         self.assertEqual(ticket['max_width'], 416)
+        self.assertIsNone(ticket['title'])
+        self.assertEqual(ticket['upload_url'], f"/mcp-image/{ticket['ticket_id']}/")
 
-        response = self.upload(ticket, content)
-        self.assertEqual(response.status_code, 201, response.text)
-        uploaded = response.json()
+        self.client.logout()
+        self.assertEqual(self.client.get(ticket['upload_url']).status_code, 302)
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(ticket['upload_url']), 'Заголовок изображения')
+        response = self.upload(ticket, 'Схема работы', 'diagram.png', content)
+        self.assertEqual(response.status_code, 302, response.content)
+        uploaded = self.uploaded_image(ticket)
         self.assertEqual(uploaded['slug'], 'shema-raboty')
         self.assertEqual(uploaded['url'], '/media/mcpimages/shema-raboty.webp')
         self.assertEqual((uploaded['width'], uploaded['height']), (416, 208))
@@ -229,7 +243,10 @@ class MCPTestCase(TransactionTestCase):
         ticket_status = self.tool_data('image_upload_ticket_get', {'ticket_id': ticket['ticket_id']})
         self.assertEqual(ticket_status['status'], 'used')
         self.assertEqual(ticket_status['image_id'], uploaded['id'])
-        self.assertEqual(self.upload(ticket, content).status_code, 409)
+        self.assertEqual(ticket_status['title'], 'Схема работы')
+        self.assertEqual(ticket_status['filename'], 'diagram.png')
+        self.assertEqual(ticket_status['file_size'], len(content))
+        self.assertEqual(self.upload(ticket, 'Другой файл', 'other.png', content).status_code, 409)
 
         fetched = self.tool_data('image_get', {'image_id': uploaded['id']})
         self.assertEqual(fetched['markdown'], '![Схема работы](/media/mcpimages/shema-raboty.webp)')
@@ -252,12 +269,14 @@ class MCPTestCase(TransactionTestCase):
 
     def test_small_image_is_not_upscaled_and_duplicate_slug_is_suffixed(self):
         content = self.image_bytes(width=120, height=80)
-        first_ticket = self.create_ticket('Одинаковый заголовок', 'small.png', content)
-        first = self.upload(first_ticket, content).json()
+        first_ticket = self.create_ticket()
+        self.upload(first_ticket, 'Одинаковый заголовок', 'small.png', content)
+        first = self.uploaded_image(first_ticket)
         self.assertEqual((first['width'], first['height']), (120, 80))
 
-        second_ticket = self.create_ticket('Одинаковый заголовок', 'small.png', content)
-        second = self.upload(second_ticket, content).json()
+        second_ticket = self.create_ticket()
+        self.upload(second_ticket, 'Одинаковый заголовок', 'small.png', content)
+        second = self.uploaded_image(second_ticket)
         self.assertNotEqual(first['slug'], second['slug'])
         self.assertTrue(second['slug'].endswith('-2'))
 
@@ -266,34 +285,35 @@ class MCPTestCase(TransactionTestCase):
         for image_format, filename, mime_type in cases:
             with self.subTest(image_format=image_format):
                 content = self.image_bytes(width=200, height=100, image_format=image_format)
-                ticket = self.create_ticket(f'Формат {image_format}', filename, content)
-                response = self.upload(ticket, content, content_type=mime_type)
-                self.assertEqual(response.status_code, 201, response.text)
-                uploaded = response.json()
+                ticket = self.create_ticket()
+                response = self.upload(ticket, f'Формат {image_format}', filename, content, content_type=mime_type)
+                self.assertEqual(response.status_code, 302, response.content)
+                uploaded = self.uploaded_image(ticket)
                 self.assertEqual(uploaded['original_mime_type'], mime_type)
                 self.assertEqual(uploaded['mime_type'], 'image/webp')
                 self.assertTrue(uploaded['url'].endswith('.webp'))
 
-    def test_upload_rejects_size_mismatch_expiry_other_user_and_invalid_image(self):
+    def test_upload_rejects_expiry_other_user_invalid_image_and_extension(self):
         content = self.image_bytes(width=20, height=20)
-        mismatch = self.create_ticket('Размер', 'size.png', content)
-        response = self.upload(mismatch, content + b'x')
-        self.assertEqual(response.status_code, 400)
-
-        expired = self.create_ticket('Просроченный', 'expired.png', content)
+        expired = self.create_ticket()
         MCPUploadTicket.objects.filter(pk=expired['ticket_id']).update(expires_at=timezone.now() - timezone.timedelta(seconds=1))
-        self.assertEqual(self.upload(expired, content).status_code, 410)
+        self.assertEqual(self.upload(expired, 'Просроченный', 'expired.png', content).status_code, 410)
         status = self.tool_data('image_upload_ticket_get', {'ticket_id': expired['ticket_id']})
         self.assertEqual(status['status'], 'expired')
 
         other_user = CustomUser.objects.create_superuser(email='other@example.com', password='secret')
-        other_key, _ = MCPAPIKey.issue_for_user(other_user)
-        foreign = self.create_ticket('Чужой тикет', 'foreign.png', content)
-        self.assertEqual(self.upload(foreign, content, api_key=other_key).status_code, 404)
+        foreign = self.create_ticket()
+        self.assertEqual(self.upload(foreign, 'Чужой тикет', 'foreign.png', content, user=other_user).status_code, 404)
 
-        invalid_content = b'not an image'
-        invalid = self.create_ticket('Не изображение', 'invalid.png', invalid_content)
-        self.assertEqual(self.upload(invalid, invalid_content).status_code, 415)
+        invalid = self.create_ticket()
+        response = self.upload(invalid, 'Не изображение', 'invalid.png', b'not an image')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Не удалось прочитать изображение')
+
+        wrong_extension = self.create_ticket()
+        response = self.upload(wrong_extension, 'Документ', 'document.txt', b'text', content_type='text/plain')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Разрешены только файлы')
         self.assertFalse(MCPImage.objects.exists())
 
     def test_key_management_page(self):

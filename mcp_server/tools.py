@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
+from django.urls import reverse
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_validator
 
 from aboard.models import (
@@ -79,13 +80,11 @@ class MaterialRestoreInput(InputModel):
 
 
 class ImageTicketCreateInput(InputModel):
-    title: str = Field(min_length=1, max_length=255, description='Обязательный человекочитаемый заголовок. Из него создаются ЧПУ файла и начальный alt-текст; русские буквы транслитерируются.')
-    filename: str = Field(min_length=1, max_length=255, description='Исходное имя файла с расширением .jpg, .jpeg, .png или .webp. Путь каталога не нужен и будет отброшен.')
-    file_size: int = Field(gt=0, le=settings.MCP_IMAGE_MAX_UPLOAD_BYTES, description='Точный размер исходного файла в байтах. При загрузке он сверяется с телом запроса.')
+    """Пустой объект {}. Не передавайте title, filename, file_size, байты или base64: заголовок и файл пользователь указывает позже в веб-форме."""
 
 
 class ImageTicketGetInput(InputModel):
-    ticket_id: UUID = Field(description='UUID тикета, возвращённый image_upload_ticket_create.')
+    ticket_id: UUID = Field(description='UUID из поля ticket_id ответа image_upload_ticket_create. Это НЕ числовой image_id и НЕ ЧПУ изображения.')
 
 
 class ImageListInput(InputModel):
@@ -95,17 +94,17 @@ class ImageListInput(InputModel):
 
 
 class ImageGetInput(InputModel):
-    image_id: int = Field(gt=0, description='Числовой ID изображения из ответа загрузки или image_list.')
+    image_id: int = Field(gt=0, description='Числовой ID изображения из image_list или из поля image_id тикета со status=used. Не передавайте UUID ticket_id.')
 
 
 class ImageUpdateInput(InputModel):
-    image_id: int = Field(gt=0, description='ID существующего изображения.')
+    image_id: int = Field(gt=0, description='Числовой ID существующего изображения, не UUID тикета. Запись можно найти через image_list.')
     title: str | None = Field(default=None, min_length=1, max_length=255, description='Новый заголовок. ЧПУ и URL файла намеренно остаются прежними, чтобы не ломать публикации.')
     alt_text: str | None = Field(default=None, max_length=255, description='Новый alt-текст; пустая строка очищает его. Опущенное поле сохраняет прежнее значение.')
 
 
 class ImageDeleteInput(InputModel):
-    image_id: int = Field(gt=0, description='ID изображения, запись и WebP-файл которого нужно безвозвратно удалить.')
+    image_id: int = Field(gt=0, description='Числовой ID изображения, не UUID тикета. Удаление записи и WebP-файла необратимо.')
 
 
 class ToolError(Exception):
@@ -205,8 +204,9 @@ def serialize_ticket(ticket):
         status = 'active'
     return {
         'ticket_id': str(ticket.pk),
-        'title': ticket.title,
-        'filename': ticket.original_filename,
+        'upload_url': reverse('mcp_image_upload', kwargs={'ticket_id': ticket.pk}),
+        'title': ticket.title or None,
+        'filename': ticket.original_filename or None,
         'file_size': ticket.expected_size,
         'status': status,
         'created_at': ticket.created_at.isoformat(),
@@ -328,28 +328,15 @@ def material_restore(data, user):
 
 @tool(
     'image_upload_ticket_create',
-    'Первый обязательный шаг загрузки изображения. Передайте title (он станет ЧПУ и начальным alt-текстом), исходные filename и file_size. Инструмент не принимает сам файл: он возвращает одноразовый ticket_id, upload_url, срок жизни и параметры HTTP PUT. Затем отправьте исходные байты файла на upload_url с тем же Bearer API-ключом и Content-Type изображения. JPEG, PNG или WebP будет проверен, повёрнут по EXIF, уменьшен до ширины карточки не более 416 px без увеличения маленьких файлов и сохранён как WebP. После успешного PUT повторно использовать тикет нельзя.',
+    'НАЗНАЧЕНИЕ: первый шаг только для загрузки НОВОГО изображения. ВЫЗОВ: arguments={} без title, filename, file_size, байтов и base64. РЕЗУЛЬТАТ: ticket_id (UUID), относительный upload_url, expires_at, status=active и image_id=null; изображение ещё НЕ загружено. ОБЯЗАТЕЛЬНОЕ ДЕЙСТВИЕ: покажите пользователю upload_url как ссылку, добавив схему и хост MCP endpoint, и попросите открыть её в браузере под учётной записью владельца тикета, ввести заголовок и выбрать JPEG, PNG или WebP. Не отправляйте HTTP PUT/POST или multipart на upload_url от имени ИИ. СЛЕДУЮЩИЙ ШАГ: только после подтверждения пользователя вызовите image_upload_ticket_get с ticket_id. Не создавайте второй тикет для той же загрузки, пока первый active. Тикет действует 10 минут; успешная форма делает его used и сохраняет WebP шириной не более 416 px.',
     ImageTicketCreateInput,
 )
 def image_upload_ticket_create(data, user):
-    filename = data.filename.replace('\\', '/').rsplit('/', 1)[-1].strip()
-    extension = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
-    if extension not in {'jpg', 'jpeg', 'png', 'webp'}:
-        raise ToolError('Имя файла должно заканчиваться на .jpg, .jpeg, .png или .webp.')
-    ticket = MCPUploadTicket.objects.create(
-        user=user,
-        title=data.title,
-        original_filename=filename,
-        expected_size=data.file_size,
-    )
+    ticket = MCPUploadTicket.objects.create(user=user)
     result = serialize_ticket(ticket)
     result.update({
-        'upload_url': f'/mcp/uploads/{ticket.pk}',
-        'method': 'PUT',
-        'headers': {
-            'Authorization': 'Bearer <тот же MCP API-ключ>',
-            'Content-Type': 'image/jpeg, image/png или image/webp по формату файла',
-        },
+        'method': 'web_form',
+        'instructions': 'Покажите пользователю upload_url: он открывает её в браузере под учётной записью владельца тикета, вводит title и выбирает файл. После его подтверждения вызовите image_upload_ticket_get с ticket_id; при status=used вызовите image_get с image_id.',
         'max_width': settings.MCP_IMAGE_MAX_WIDTH,
         'output_format': 'image/webp',
     })
@@ -358,7 +345,7 @@ def image_upload_ticket_create(data, user):
 
 @tool(
     'image_upload_ticket_get',
-    'Проверяет состояние собственного тикета загрузки: active (можно отправлять файл), used (файл уже сохранён) или expired (нужен новый тикет). Возвращает срок действия, ожидаемые имя и размер файла, а после успешной загрузки — image_id. Не создаёт новый тикет и не принимает байты файла.',
+    'НАЗНАЧЕНИЕ: проверить результат веб-формы после image_upload_ticket_create, особенно после подтверждения пользователя. ВЫЗОВ: {"ticket_id":"<UUID из ticket_id>"}; не используйте image_id или slug. РЕШЕНИЕ ПО РЕЗУЛЬТАТУ: status=active означает, что файл ещё не сохранён — покажите пользователю тот же upload_url, дождитесь формы и не создавайте новый тикет; status=expired означает, что ссылка недействительна — вызовите image_upload_ticket_create для нового тикета; status=used означает успех — обязательно возьмите числовое поле image_id и вызовите image_get для URL и Markdown. До used поля title, filename, file_size и image_id могут быть null. Инструмент ничего не загружает и не изменяет.',
     ImageTicketGetInput,
 )
 def image_upload_ticket_get(data, user):
@@ -370,7 +357,7 @@ def image_upload_ticket_get(data, user):
 
 @tool(
     'image_list',
-    'Возвращает постраничный каталог всех загруженных через MCP изображений, независимо от того, какой администратор их загрузил. Поддерживает query, limit и offset. Для каждого файла выдаются ID, заголовок, неизменяемый ЧПУ, URL, готовая Markdown-разметка, alt-текст, размеры, MIME-типы, размеры в байтах и SHA-256 исходника и WebP. Используйте image_get для одной известной записи.',
+    'НАЗНАЧЕНИЕ: найти УЖЕ ЗАГРУЖЕННЫЕ изображения в общем каталоге администраторов, например перед повторным использованием, обновлением или удалением. Не используйте list для создания загрузки или определения статуса тикета: для этого нужны image_upload_ticket_create и image_upload_ticket_get. ВЫЗОВ: arguments={} возвращает первые 20 записей; query ищет по title, slug, alt_text и исходному имени; limit от 1 до 100 и offset от 0 управляют страницами. РЕЗУЛЬТАТ: images, total, limit, offset. В каждом элементе есть числовой id, title, slug, url, markdown, alt_text, размеры и метаданные. Используйте id как image_id в image_get, image_update или image_delete; total помогает решить, нужен ли следующий offset.',
     ImageListInput,
 )
 def image_list(data, user):
@@ -389,7 +376,7 @@ def image_list(data, user):
 
 @tool(
     'image_get',
-    'Читает метаданные одного изображения по image_id. Возвращает публичный относительный URL WebP и готовую строку markdown вида ![alt](url), которую можно вставить в material_create или material_update. Дополнительно содержит alt-текст, ЧПУ, размеры, контрольные суммы и сведения об исходном файле; само содержимое файла не возвращается.',
+    'НАЗНАЧЕНИЕ: получить готовую ссылку и метаданные УЖЕ СУЩЕСТВУЮЩЕГО изображения. ПРЕДУСЛОВИЕ: нужен числовой image_id из image_list или из тикета со status=used; UUID ticket_id не подходит. ВЫЗОВ: {"image_id":123}. РЕЗУЛЬТАТ: title, slug, alt_text, относительный url WebP, готовое поле markdown, размеры и контрольные суммы. ДЛЯ ПУБЛИКАЦИИ: вставьте значение markdown без перекодирования в text через material_create или material_update; url относится к тому же сайту. Не считайте вызов image_get загрузкой файла: он только читает запись и не возвращает байты изображения.',
     ImageGetInput,
 )
 def image_get(data, user):
@@ -398,7 +385,7 @@ def image_get(data, user):
 
 @tool(
     'image_update',
-    'Обновляет title и/или alt_text изображения по image_id, изменяя только явно переданные поля. ЧПУ, имя и URL файла намеренно не пересчитываются из нового заголовка: уже вставленные в материалы ссылки должны оставаться рабочими. Сам файл и его размеры не меняются. Ответ содержит обновлённые метаданные и новую готовую Markdown-разметку.',
+    'НАЗНАЧЕНИЕ: изменить только метаданные существующего изображения, а не загрузить или заменить файл. ВЫЗОВ: обязательный числовой image_id плюс хотя бы одно поле title или alt_text, например {"image_id":123,"alt_text":"Схема обработки заказа"}. Не переданные поля сохраняются; пустой alt_text очищается. ЧПУ и URL намеренно НЕ меняются даже при новом title, поэтому старые ссылки не ломаются. РЕЗУЛЬТАТ: обновлённые метаданные и новое поле markdown — используйте его для новых вставок в материалы. Для замены изображения создайте новую загрузку через image_upload_ticket_create; для удаления файла используйте image_delete.',
     ImageUpdateInput,
 )
 def image_update(data, user):
@@ -418,7 +405,7 @@ def image_update(data, user):
 
 @tool(
     'image_delete',
-    'Безвозвратно удаляет запись изображения и его WebP-файл по image_id. Связанный тикет сохраняется как история одноразовой загрузки, но повторно использовать его нельзя. Перед вызовом проверьте материалы: URL уже вставленного в Markdown изображения после удаления перестанет работать. Восстановления нет; при случайном удалении потребуется новая загрузка исходника.',
+    'ОПАСНАЯ ОПЕРАЦИЯ: безвозвратно удалить запись и WebP-файл существующего изображения. Вызывайте только по явной просьбе и после подтверждения пользователя. ВЫЗОВ: {"image_id":123} с числовым ID из image_list/image_get, не с UUID тикета. ПЕРЕД ВЫЗОВОМ: предупредите, что опубликованные Markdown-ссылки на url перестанут работать, и по возможности найдите такие материалы через material_list. Это НЕ мягкое удаление: восстановить запись или файл нельзя, повторно использовать тикет тоже нельзя. РЕЗУЛЬТАТ: id, title, удалённый url и предупреждение. Не используйте image_delete для замены метаданных или удаления материала.',
     ImageDeleteInput,
 )
 def image_delete(data, user):
