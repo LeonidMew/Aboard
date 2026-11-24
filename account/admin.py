@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from .forms import ThrottledAdminAuthenticationForm
 from .models import CustomUser
 
 class CustomUserAdmin(UserAdmin):
@@ -32,3 +33,4 @@ class CustomUserAdmin(UserAdmin):
 
 # Register the CustomUser model with the custom admin class
 admin.site.register(CustomUser, CustomUserAdmin)
+admin.site.login_form = ThrottledAdminAuthenticationForm

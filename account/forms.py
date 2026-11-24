@@ -1,7 +1,11 @@
 from django import forms
+from django.conf import settings
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm, SetPasswordForm
-from .models import CustomUser
+from django.utils import timezone
+from .models import CustomUser, LoginAttempt
 from formapp.formsCustom import CustomModelForm
+import math
 
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
@@ -32,7 +36,49 @@ class CustomUserCreationForm(UserCreationForm):
         return self.cleaned_data['email'].lower()
 
 
-class LoginForm(AuthenticationForm):
+class LoginThrottleMixin:
+    def clean(self):
+        username = self.cleaned_data.get('username')
+        password = self.cleaned_data.get('password')
+        if not username or not password:
+            return super().clean()
+
+        username = username.lower()
+        ip_address = self.request.META.get('REMOTE_ADDR', '') if self.request else ''
+        attempts = (
+            (LoginAttempt.make_key('account-ip', f'{username}:{ip_address}'), settings.LOGIN_IP_ATTEMPT_LIMIT),
+            (LoginAttempt.make_key('account', username), settings.LOGIN_ACCOUNT_ATTEMPT_LIMIT),
+        )
+        keys = [key for key, _ in attempts]
+        blocked_until = LoginAttempt.blocked_until_for(keys)
+        if blocked_until is not None:
+            self.raise_lockout_error(blocked_until)
+
+        try:
+            cleaned_data = super().clean()
+        except forms.ValidationError:
+            for key, limit in attempts:
+                LoginAttempt.record_failure(
+                    key,
+                    limit,
+                    settings.LOGIN_ATTEMPT_WINDOW_SECONDS,
+                    settings.LOGIN_LOCKOUT_SECONDS,
+                )
+            raise
+
+        LoginAttempt.reset(keys)
+        return cleaned_data
+
+    def raise_lockout_error(self, blocked_until):
+        remaining_seconds = (blocked_until - timezone.now()).total_seconds()
+        remaining_minutes = max(1, math.ceil(remaining_seconds / 60))
+        raise forms.ValidationError(
+            f'Слишком много неудачных попыток входа. Повторите через {remaining_minutes} мин.',
+            code='login_throttled',
+        )
+
+
+class LoginForm(LoginThrottleMixin, AuthenticationForm):
     username = forms.EmailField(widget=forms.EmailInput(attrs={'autofocus': True}))
     def __init__(self, *args, **kwargs):
         super(LoginForm, self).__init__(*args, **kwargs)
@@ -53,6 +99,8 @@ class LoginForm(AuthenticationForm):
       return self.cleaned_data['username'].lower()
 
 
+class ThrottledAdminAuthenticationForm(LoginThrottleMixin, AdminAuthenticationForm):
+    pass
 
 
 class CustomPasswordResetForm(PasswordResetForm):

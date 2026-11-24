@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
+from datetime import timedelta
 import hashlib
 import hmac
 import secrets
@@ -46,6 +48,57 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+
+class LoginAttempt(models.Model):
+    key = models.CharField(max_length=64, unique=True)
+    failures = models.PositiveIntegerField(default=0)
+    window_started_at = models.DateTimeField(default=timezone.now)
+    blocked_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Попытка входа'
+        verbose_name_plural = 'Попытки входа'
+
+    @staticmethod
+    def make_key(scope, value):
+        return hmac.new(
+            settings.SECRET_KEY.encode('utf-8'),
+            f'{scope}:{value}'.encode('utf-8'),
+            hashlib.sha256,
+        ).hexdigest()
+
+    @classmethod
+    def blocked_until_for(cls, keys):
+        return cls.objects.filter(
+            key__in=keys,
+            blocked_until__gt=timezone.now(),
+        ).order_by('-blocked_until').values_list('blocked_until', flat=True).first()
+
+    @classmethod
+    def record_failure(cls, key, max_attempts, window_seconds, lockout_seconds):
+        now = timezone.now()
+        with transaction.atomic():
+            attempt, created = cls.objects.select_for_update().get_or_create(
+                key=key,
+                defaults={'window_started_at': now},
+            )
+            window_expired = attempt.window_started_at <= now - timedelta(seconds=window_seconds)
+            block_expired = attempt.blocked_until is not None and attempt.blocked_until <= now
+            if not created and (window_expired or block_expired):
+                attempt.failures = 0
+                attempt.window_started_at = now
+                attempt.blocked_until = None
+
+            attempt.failures += 1
+            if attempt.failures >= max_attempts:
+                attempt.blocked_until = now + timedelta(seconds=lockout_seconds)
+            attempt.save(update_fields=['failures', 'window_started_at', 'blocked_until'])
+        return attempt.blocked_until
+
+    @classmethod
+    def reset(cls, keys):
+        cls.objects.filter(key__in=keys).delete()
 
 
 class MCPAPIKey(models.Model):
