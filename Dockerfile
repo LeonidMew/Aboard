@@ -28,4 +28,4 @@ EXPOSE 5000
 
 # Дефолт для docker run вне Dokku. У Dokku Procfile приоритетнее CMD:
 # web/release берутся оттуда (release сам применяет миграции и собирает статику).
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn app.wsgi --workers 4 --bind 0.0.0.0:${PORT:-5000}"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn app.asgi:application --worker-class uvicorn.workers.UvicornWorker --workers 4 --bind 0.0.0.0:${PORT:-5000}"]

@@ -1,5 +1,8 @@
 import os
 import hashlib
+import uuid
+from datetime import timedelta
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -127,6 +130,99 @@ class HomePageSEO(models.Model):
 
     def __str__(self):
         return 'SEO главной страницы'
+
+
+def mcp_upload_ticket_expiry():
+    return timezone.now() + timedelta(minutes=settings.MCP_UPLOAD_TICKET_TTL_MINUTES)
+
+
+def mcp_image_upload(instance, filename):
+    return f'mcpimages/{instance.slug}.webp'
+
+
+def build_unique_image_slug(value, exclude_pk=None):
+    value = str(value).lower().translate(TRANSLITERATION_MAP).replace('_', '-')
+    base = slugify(value)[:220].strip('-') or 'image'
+    if base.isdigit():
+        base = f'image-{base}'
+    images = MCPImage.objects.exclude(pk=exclude_pk).values_list('slug', flat=True)
+    existing = set(images)
+    if base not in existing:
+        return base
+    number = 2
+    while True:
+        suffix = f'-{number}'
+        slug = f'{base[:255 - len(suffix)].rstrip("-")}{suffix}'
+        if slug not in existing:
+            return slug
+        number += 1
+
+
+class MCPUploadTicket(models.Model):
+    id = models.UUIDField('Тикет', primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='mcp_upload_tickets',
+        verbose_name='Администратор',
+    )
+    title = models.CharField('Заголовок изображения', max_length=255)
+    original_filename = models.CharField('Имя исходного файла', max_length=255)
+    expected_size = models.PositiveBigIntegerField('Ожидаемый размер в байтах')
+    created_at = models.DateTimeField('Создан', auto_now_add=True)
+    expires_at = models.DateTimeField('Истекает', default=mcp_upload_ticket_expiry)
+    used_at = models.DateTimeField('Использован', blank=True, null=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Тикет загрузки MCP'
+        verbose_name_plural = 'Тикеты загрузки MCP'
+
+    @property
+    def is_expired(self):
+        return self.used_at is None and self.expires_at <= timezone.now()
+
+    def __str__(self):
+        return f'{self.title} ({self.id})'
+
+
+class MCPImage(models.Model):
+    ticket = models.OneToOneField(
+        MCPUploadTicket,
+        on_delete=models.PROTECT,
+        related_name='image',
+        verbose_name='Тикет загрузки',
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='mcp_images',
+        verbose_name='Загрузил',
+    )
+    title = models.CharField('Заголовок', max_length=255)
+    slug = models.SlugField('ЧПУ файла', max_length=255, unique=True)
+    alt_text = models.CharField('Альтернативный текст', max_length=255, blank=True)
+    file = models.ImageField('WebP-файл', upload_to=mcp_image_upload)
+    original_filename = models.CharField('Имя исходного файла', max_length=255)
+    original_mime_type = models.CharField('MIME-тип источника', max_length=100)
+    original_size = models.PositiveBigIntegerField('Размер источника в байтах')
+    original_width = models.PositiveIntegerField('Ширина источника')
+    original_height = models.PositiveIntegerField('Высота источника')
+    original_sha256 = models.CharField('SHA-256 источника', max_length=64)
+    file_size = models.PositiveBigIntegerField('Размер WebP в байтах')
+    width = models.PositiveIntegerField('Ширина WebP')
+    height = models.PositiveIntegerField('Высота WebP')
+    sha256 = models.CharField('SHA-256 WebP', max_length=64)
+    created_at = models.DateTimeField('Создано', auto_now_add=True)
+    updated_at = models.DateTimeField('Обновлено', auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Изображение MCP'
+        verbose_name_plural = 'Изображения MCP'
+
+    def __str__(self):
+        return self.title
 
 
 class Comment(models.Model):

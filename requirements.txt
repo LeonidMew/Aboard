@@ -8,4 +8,7 @@ dj-database-url
 whitenoise
 mysqlclient
 markdown==3.11.3
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.28.1
 

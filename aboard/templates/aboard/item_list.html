@@ -14,6 +14,7 @@
     {% if user.is_superuser %}
     <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'homepage_seo_edit' %}" class="btn btn-outline-primary"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>SEO главной</a>
+        <a href="{% url 'mcp_api_key_manage' %}" class="btn btn-outline-primary"><i class="fa-solid fa-key me-2" aria-hidden="true"></i>MCP API</a>
         <a href="{% url 'item_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Добавить</a>
     </div>
     {% endif %}

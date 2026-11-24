@@ -98,6 +98,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'app.wsgi.application'
+ASGI_APPLICATION = 'app.asgi.application'
 
 
 # Database
@@ -166,6 +167,11 @@ if STATICPROD:
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+MCP_IMAGE_MAX_WIDTH = 416
+MCP_IMAGE_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+MCP_UPLOAD_TICKET_TTL_MINUTES = 10
+MCP_MAX_JSON_RPC_BYTES = 1024 * 1024
 
 AUTH_USER_MODEL = 'account.CustomUser'
 

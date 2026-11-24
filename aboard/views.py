@@ -8,6 +8,7 @@ from django.templatetags.static import static
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 import logging
+from account.models import MCPAPIKey
 from account.views import check_admin_access
 from .models import Item, Comment, HomePageSEO, build_unique_humanurl
 from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm
@@ -64,6 +65,21 @@ def item_list(request):
     seo_settings = HomePageSEO.objects.first()
     context = {'items': items, 'seo': homepage_seo_context(request, seo_settings)}
     return render(request, 'aboard/item_list.html', context)
+
+
+@check_admin_access
+def mcp_api_key_manage(request):
+    raw_key = None
+    if request.method == 'POST':
+        raw_key, api_key = MCPAPIKey.issue_for_user(request.user)
+        messages.success(request, 'Новый MCP-ключ создан. Прежний ключ больше не действует.')
+    else:
+        api_key = MCPAPIKey.objects.filter(user=request.user).first()
+    return render(request, 'aboard/mcp_api_key.html', {
+        'api_key': api_key,
+        'raw_key': raw_key,
+        'page': {'title': 'Ключ MCP API'},
+    })
 
 
 @check_admin_access
