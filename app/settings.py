@@ -39,6 +39,16 @@ _env_hosts = os.environ.get('ALLOWED_HOSTS')
 if _env_hosts:
     ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(',')]
 
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://leonidmew.ru,https://aboard.leonidmew.ru',
+    ).split(',')
+    if origin.strip()
+]
+
 
 # Application definition
 
