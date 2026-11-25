@@ -112,12 +112,14 @@ ASGI_APPLICATION = 'app.asgi.application'
 
 import dj_database_url
 
+SQLITE_TIMEOUT = int(os.environ.get('SQLITE_TIMEOUT', 20))
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'database' / 'db.sqlite3',
         # Таймаут ожидания снятия блокировки SQLite, сек (4 воркера gunicorn + миграции в release)
-        'OPTIONS': {'timeout': 20},
+        'OPTIONS': {'timeout': SQLITE_TIMEOUT},
 #        'NAME': BASE_DIR / 'db.sqlite3' / 'db.sqlite3'
     }
 }
