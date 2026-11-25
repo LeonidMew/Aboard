@@ -1,18 +1,17 @@
 $(function() {
     var english = document.documentElement.lang === 'en';
+    var showPasswordLabel = document.body.dataset.showPasswordLabel;
+    var hidePasswordLabel = document.body.dataset.hidePasswordLabel;
     $('.field-wrapper-PasswordInput .form-control').each(function() {
         var $input = $(this);
-        var showLabel = english ? 'Show password' : 'Показать пароль';
         var $toggle = $('<button type="button" class="password-toggle"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>');
-        $toggle.attr({'aria-label': showLabel, title: showLabel});
+        $toggle.attr({'aria-label': showPasswordLabel, title: showPasswordLabel});
 
         $input.after($toggle);
         $toggle.on('click', function() {
             var showPassword = $input.attr('type') === 'password';
             $input.attr('type', showPassword ? 'text' : 'password');
-            var label = showPassword
-                ? (english ? 'Hide password' : 'Скрыть пароль')
-                : (english ? 'Show password' : 'Показать пароль');
+            var label = showPassword ? hidePasswordLabel : showPasswordLabel;
             $toggle.attr('aria-label', label);
             $toggle.attr('title', label);
             $toggle.find('i').attr('class', showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye');

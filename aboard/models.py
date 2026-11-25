@@ -8,6 +8,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
 
 def item_cover_upload(instance, filename):
@@ -77,53 +78,53 @@ def build_unique_humanurl_en(value, exclude_pk=None):
 
 
 class Item(models.Model):
-    title = models.CharField("Заголовок", max_length=255)
+    title = models.CharField(_("Заголовок"), max_length=255)
     humanurl = models.SlugField(
-        "ЧПУ (адрес страницы)",
+        _("ЧПУ (адрес страницы)"),
         max_length=255,
         blank=True,
         null=True,
         unique=True,
-        help_text="Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется.",
+        help_text=_("Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется."),
     )
-    description = models.CharField("Описание", max_length=500)
-    cover = models.FileField("Обложка", upload_to=item_cover_upload, blank=True, null=True)
-    text = models.TextField("Текст", blank=True)
-    show_toc = models.BooleanField("Показывать оглавление", default=False)
-    seo_title = models.CharField("SEO title", max_length=255, blank=True, help_text="Заголовок страницы для поисковых систем.")
-    seo_description = models.TextField("SEO description", blank=True, help_text="Краткое описание страницы для результатов поиска.")
-    seo_keywords = models.CharField("SEO keywords", max_length=255, blank=True, help_text="Ключевые слова через запятую.")
-    canonical_url = models.URLField("Canonical URL", blank=True, help_text="Полный предпочтительный адрес страницы, включая https://.")
+    description = models.CharField(_("Описание"), max_length=500)
+    cover = models.FileField(_("Обложка"), upload_to=item_cover_upload, blank=True, null=True)
+    text = models.TextField(_("Текст"), blank=True)
+    show_toc = models.BooleanField(_("Показывать оглавление"), default=False)
+    seo_title = models.CharField("SEO title", max_length=255, blank=True, help_text=_("Заголовок страницы для поисковых систем."))
+    seo_description = models.TextField("SEO description", blank=True, help_text=_("Краткое описание страницы для результатов поиска."))
+    seo_keywords = models.CharField("SEO keywords", max_length=255, blank=True, help_text=_("Ключевые слова через запятую."))
+    canonical_url = models.URLField("Canonical URL", blank=True, help_text=_("Полный предпочтительный адрес страницы, включая https://."))
     robots = models.CharField("Robots", max_length=50, blank=True, choices=ROBOTS_CHOICES)
     og_title = models.CharField("Open Graph title", max_length=255, blank=True)
     og_description = models.TextField("Open Graph description", blank=True)
-    og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text="Рекомендуемый размер: 1200 × 630 пикселей.")
-    is_published_en = models.BooleanField("Английская версия опубликована", default=False, db_index=True)
-    title_en = models.CharField("Заголовок (EN)", max_length=255, blank=True)
+    og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text=_("Рекомендуемый размер: 1200 × 630 пикселей."))
+    is_published_en = models.BooleanField(_("Английская версия опубликована"), default=False, db_index=True)
+    title_en = models.CharField(_("Заголовок (EN)"), max_length=255, blank=True)
     humanurl_en = models.SlugField(
-        "ЧПУ английской версии",
+        _("ЧПУ английской версии"),
         max_length=255,
         blank=True,
         null=True,
         unique=True,
-        help_text="Оставьте пустым, чтобы использовать английский заголовок.",
+        help_text=_("Оставьте пустым, чтобы использовать английский заголовок."),
     )
-    description_en = models.CharField("Описание (EN)", max_length=500, blank=True)
-    text_en = models.TextField("Текст (EN)", blank=True)
+    description_en = models.CharField(_("Описание (EN)"), max_length=500, blank=True)
+    text_en = models.TextField(_("Текст (EN)"), blank=True)
     seo_title_en = models.CharField("SEO title (EN)", max_length=255, blank=True)
     seo_description_en = models.TextField("SEO description (EN)", blank=True)
     seo_keywords_en = models.CharField("SEO keywords (EN)", max_length=255, blank=True)
-    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text="Полный предпочтительный адрес английской страницы, включая https://.")
+    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text=_("Полный предпочтительный адрес английской страницы, включая https://."))
     og_title_en = models.CharField("Open Graph title (EN)", max_length=255, blank=True)
     og_description_en = models.TextField("Open Graph description (EN)", blank=True)
-    is_deleted = models.BooleanField("Удалён", default=False, db_index=True)
-    deleted_at = models.DateTimeField("Дата удаления", blank=True, null=True)
-    created_at = models.DateTimeField("Дата", default=timezone.now)
+    is_deleted = models.BooleanField(_("Удалён"), default=False, db_index=True)
+    deleted_at = models.DateTimeField(_("Дата удаления"), blank=True, null=True)
+    created_at = models.DateTimeField(_("Дата"), default=timezone.now)
 
     class Meta:
         ordering = ['-created_at']
-        verbose_name = 'Элемент'
-        verbose_name_plural = 'Элементы'
+        verbose_name = _('Элемент')
+        verbose_name_plural = _('Элементы')
 
     @property
     def url_slug(self):
@@ -146,9 +147,9 @@ class Item(models.Model):
         if self.is_published_en:
             errors = {}
             if not self.title_en.strip():
-                errors['title_en'] = 'Укажите английский заголовок для публикации перевода.'
+                errors['title_en'] = _('Укажите английский заголовок для публикации перевода.')
             if not self.description_en.strip():
-                errors['description_en'] = 'Укажите английское описание для публикации перевода.'
+                errors['description_en'] = _('Укажите английское описание для публикации перевода.')
             if errors:
                 raise ValidationError(errors)
 
@@ -175,24 +176,24 @@ class Item(models.Model):
 
 
 class HomePageSEO(models.Model):
-    seo_title = models.CharField("SEO title", max_length=255, blank=True, help_text="Заголовок главной страницы для поисковых систем.")
-    seo_description = models.TextField("SEO description", blank=True, help_text="Краткое описание главной страницы для результатов поиска.")
-    seo_keywords = models.CharField("SEO keywords", max_length=255, blank=True, help_text="Ключевые слова через запятую.")
-    canonical_url = models.URLField("Canonical URL", blank=True, help_text="Полный предпочтительный адрес главной страницы, включая https://.")
+    seo_title = models.CharField("SEO title", max_length=255, blank=True, help_text=_("Заголовок главной страницы для поисковых систем."))
+    seo_description = models.TextField("SEO description", blank=True, help_text=_("Краткое описание главной страницы для результатов поиска."))
+    seo_keywords = models.CharField("SEO keywords", max_length=255, blank=True, help_text=_("Ключевые слова через запятую."))
+    canonical_url = models.URLField("Canonical URL", blank=True, help_text=_("Полный предпочтительный адрес главной страницы, включая https://."))
     robots = models.CharField("Robots", max_length=50, blank=True, choices=ROBOTS_CHOICES)
     og_title = models.CharField("Open Graph title", max_length=255, blank=True)
     og_description = models.TextField("Open Graph description", blank=True)
-    og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text="Рекомендуемый размер: 1200 × 630 пикселей.")
+    og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text=_("Рекомендуемый размер: 1200 × 630 пикселей."))
     seo_title_en = models.CharField("SEO title (EN)", max_length=255, blank=True)
     seo_description_en = models.TextField("SEO description (EN)", blank=True)
     seo_keywords_en = models.CharField("SEO keywords (EN)", max_length=255, blank=True)
-    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text="Полный предпочтительный адрес английской главной страницы, включая https://.")
+    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text=_("Полный предпочтительный адрес английской главной страницы, включая https://."))
     og_title_en = models.CharField("Open Graph title (EN)", max_length=255, blank=True)
     og_description_en = models.TextField("Open Graph description (EN)", blank=True)
 
     class Meta:
-        verbose_name = 'SEO главной страницы'
-        verbose_name_plural = 'SEO главной страницы'
+        verbose_name = _('SEO главной страницы')
+        verbose_name_plural = _('SEO главной страницы')
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -296,12 +297,12 @@ class MCPImage(models.Model):
 
 
 class Comment(models.Model):
-    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='comments', verbose_name="Элемент")
-    author_name = models.CharField("Имя", max_length=100, blank=True)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='comments', verbose_name=_("Элемент"))
+    author_name = models.CharField(_("Имя"), max_length=100, blank=True)
     author_email = models.EmailField("Email", blank=True)
-    text = models.TextField("Текст", max_length=4096)
-    created_at = models.DateTimeField("Дата", default=timezone.now)
-    is_approved = models.BooleanField("Одобрен", default=False)
+    text = models.TextField(_("Текст"), max_length=4096)
+    created_at = models.DateTimeField(_("Дата"), default=timezone.now)
+    is_approved = models.BooleanField(_("Одобрен"), default=False)
 
     class Meta:
         ordering = ['-created_at']

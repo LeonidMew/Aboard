@@ -1,0 +1,1000 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Aboard 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 12:01+0300\n"
+"PO-Revision-Date: 2026-11-25 12:00+0300\n"
+"Last-Translator: LeonidMew\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: aboard/forms.py:24 aboard/models.py:83
+msgid "ЧПУ (адрес страницы)"
+msgstr "URL slug"
+
+#: aboard/forms.py:28 aboard/models.py:88
+msgid ""
+"Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически "
+"транслитерируется."
+msgstr ""
+"Leave blank to use the title. Russian text is transliterated automatically."
+
+#: aboard/forms.py:32 aboard/models.py:105
+msgid "ЧПУ английской версии"
+msgstr "English URL slug"
+
+#: aboard/forms.py:36 aboard/models.py:110
+msgid "Оставьте пустым, чтобы использовать английский заголовок."
+msgstr "Leave blank to use the English title."
+
+#: aboard/forms.py:40
+msgid "Загрузить .md файл"
+msgstr "Upload a .md file"
+
+#: aboard/forms.py:43
+msgid "Загрузите файл .md, чтобы заполнить поле \"Текст\""
+msgstr "Upload a .md file to fill in the Text field"
+
+#: aboard/forms.py:83
+msgid "Введите заголовок"
+msgstr "Enter a title"
+
+#: aboard/forms.py:84
+msgid "Введите описание"
+msgstr "Enter a description"
+
+#: aboard/forms.py:86
+msgid "Введите текст"
+msgstr "Enter text"
+
+#: aboard/forms.py:87
+msgid "Заголовок для поисковых систем"
+msgstr "Search engine title"
+
+#: aboard/forms.py:89 aboard/forms.py:178
+msgid "слово, фраза, ключевые слова"
+msgstr "word, phrase, keywords"
+
+#: aboard/forms.py:91 aboard/forms.py:180
+msgid "Заголовок при публикации ссылки"
+msgstr "Title displayed when the link is shared"
+
+#: aboard/forms.py:128
+msgid "Такой адрес уже используется другим материалом."
+msgstr "This URL is already used by another article."
+
+#: aboard/forms.py:138
+msgid "Такой английский адрес уже используется другим материалом."
+msgstr "This English URL is already used by another article."
+
+#: aboard/forms.py:145
+msgid "Можно загружать только файлы с расширением .md"
+msgstr "Only .md files can be uploaded"
+
+#: aboard/forms.py:176
+msgid "Заголовок главной для поисковых систем"
+msgstr "Homepage search engine title"
+
+#: aboard/forms.py:203
+msgid "Заголовок изображения"
+msgstr "Image title"
+
+#: aboard/forms.py:205
+msgid "Например: Схема работы сервиса"
+msgstr "For example: Service workflow diagram"
+
+#: aboard/forms.py:206
+msgid "Из заголовка формируются ЧПУ файла и начальный alt-текст."
+msgstr "The title is used to generate the file slug and initial alt text."
+
+#: aboard/forms.py:209
+msgid "Файл изображения"
+msgstr "Image file"
+
+#: aboard/forms.py:211
+msgid ""
+"JPEG, PNG или WebP без анимации. Изображение будет подготовлено для веба и "
+"сохранено как WebP."
+msgstr ""
+"JPEG, PNG, or WebP without animation. The image will be optimized for the "
+"web and saved as WebP."
+
+#: aboard/forms.py:221
+msgid "Разрешены только файлы .jpg, .jpeg, .png и .webp."
+msgstr "Only .jpg, .jpeg, .png, and .webp files are allowed."
+
+#: aboard/forms.py:223
+msgid "Размер файла превышает 20 MiB."
+msgstr "The file size exceeds 20 MiB."
+
+#: aboard/forms.py:229 aboard/forms.py:258 aboard/models.py:301
+msgid "Имя"
+msgstr "Name"
+
+#: aboard/forms.py:231
+msgid "Ваше имя (необязательно)"
+msgstr "Your name (optional)"
+
+#: aboard/forms.py:236
+msgid "Ваш email (необязательно)"
+msgstr "Your email (optional)"
+
+#: aboard/forms.py:244 aboard/templates/aboard/emails/comment_approved.html:40
+#: aboard/templates/aboard/emails/comment_new.html:36
+msgid "Текст комментария"
+msgstr "Comment text"
+
+#: aboard/forms.py:259
+msgid "Ваше имя"
+msgstr "Your name"
+
+#: aboard/forms.py:263
+msgid "Ваш email"
+msgstr "Your email"
+
+#: aboard/forms.py:266 aboard/templates/aboard/emails/feedback.html:31
+msgid "Сообщение"
+msgstr "Message"
+
+#: aboard/forms.py:268
+msgid "Текст сообщения"
+msgstr "Message text"
+
+#: aboard/models.py:81
+msgid "Заголовок"
+msgstr "Title"
+
+#: aboard/models.py:90
+msgid "Описание"
+msgstr "Description"
+
+#: aboard/models.py:91
+msgid "Обложка"
+msgstr "Cover"
+
+#: aboard/models.py:92 aboard/models.py:303
+msgid "Текст"
+msgstr "Text"
+
+#: aboard/models.py:93
+msgid "Показывать оглавление"
+msgstr "Show table of contents"
+
+#: aboard/models.py:94
+msgid "Заголовок страницы для поисковых систем."
+msgstr "Page title for search engines."
+
+#: aboard/models.py:95
+msgid "Краткое описание страницы для результатов поиска."
+msgstr "Short page description for search results."
+
+#: aboard/models.py:96 aboard/models.py:181
+msgid "Ключевые слова через запятую."
+msgstr "Comma-separated keywords."
+
+#: aboard/models.py:97
+msgid "Полный предпочтительный адрес страницы, включая https://."
+msgstr "Full preferred page URL, including https://."
+
+#: aboard/models.py:101 aboard/models.py:186
+msgid "Рекомендуемый размер: 1200 × 630 пикселей."
+msgstr "Recommended size: 1200 × 630 pixels."
+
+#: aboard/models.py:102
+msgid "Английская версия опубликована"
+msgstr "English version published"
+
+#: aboard/models.py:103
+msgid "Заголовок (EN)"
+msgstr "Title (EN)"
+
+#: aboard/models.py:112
+msgid "Описание (EN)"
+msgstr "Description (EN)"
+
+#: aboard/models.py:113
+msgid "Текст (EN)"
+msgstr "Text (EN)"
+
+#: aboard/models.py:117
+msgid "Полный предпочтительный адрес английской страницы, включая https://."
+msgstr "Full preferred English page URL, including https://."
+
+#: aboard/models.py:120
+msgid "Удалён"
+msgstr "Deleted"
+
+#: aboard/models.py:121
+msgid "Дата удаления"
+msgstr "Deletion date"
+
+#: aboard/models.py:122 aboard/models.py:304
+msgid "Дата"
+msgstr "Date"
+
+#: aboard/models.py:126 aboard/models.py:300
+msgid "Элемент"
+msgstr "Article"
+
+#: aboard/models.py:127
+msgid "Элементы"
+msgstr "Articles"
+
+#: aboard/models.py:150
+msgid "Укажите английский заголовок для публикации перевода."
+msgstr "Enter an English title to publish the translation."
+
+#: aboard/models.py:152
+msgid "Укажите английское описание для публикации перевода."
+msgstr "Enter an English description to publish the translation."
+
+#: aboard/models.py:179
+msgid "Заголовок главной страницы для поисковых систем."
+msgstr "Homepage title for search engines."
+
+#: aboard/models.py:180
+msgid "Краткое описание главной страницы для результатов поиска."
+msgstr "Short homepage description for search results."
+
+#: aboard/models.py:182
+msgid "Полный предпочтительный адрес главной страницы, включая https://."
+msgstr "Full preferred homepage URL, including https://."
+
+#: aboard/models.py:190
+msgid ""
+"Полный предпочтительный адрес английской главной страницы, включая https://."
+msgstr "Full preferred English homepage URL, including https://."
+
+#: aboard/models.py:195 aboard/models.py:196 aboard/views.py:186
+#: aboard/views.py:187
+msgid "SEO главной страницы"
+msgstr "Homepage SEO"
+
+#: aboard/models.py:305
+msgid "Одобрен"
+msgstr "Approved"
+
+#: aboard/templates/aboard/comment_moderation.html:6
+msgid "Администрирование"
+msgstr "Administration"
+
+#: aboard/templates/aboard/comment_moderation.html:7
+msgid "Модерация комментариев"
+msgstr "Comment moderation"
+
+#: aboard/templates/aboard/comment_moderation.html:29
+msgid "Одобрить"
+msgstr "Approve"
+
+#: aboard/templates/aboard/comment_moderation.html:32
+#: formapp/template_global.py:25
+msgid "Удалить"
+msgstr "Delete"
+
+#: aboard/templates/aboard/comment_moderation.html:41
+msgid "Нет комментариев на модерации."
+msgstr "There are no comments awaiting moderation."
+
+#: aboard/templates/aboard/emails/comment_approved.html:29
+msgid "Комментарий одобрен"
+msgstr "Comment approved"
+
+#: aboard/templates/aboard/emails/comment_approved.html:32
+#, python-format
+msgid "Здравствуйте, %(author)s!"
+msgstr "Hello, %(author)s!"
+
+#: aboard/templates/aboard/emails/comment_approved.html:34
+msgid "Ваш комментарий прошёл модерацию и опубликован на сайте."
+msgstr "Your comment has been approved and published on the site."
+
+#: aboard/templates/aboard/emails/comment_approved.html:37
+#: aboard/templates/aboard/emails/comment_new.html:33
+msgid "К элементу"
+msgstr "Article"
+
+#: aboard/templates/aboard/emails/comment_approved.html:46
+msgid "Одобрено"
+msgstr "Approved"
+
+#: aboard/templates/aboard/emails/comment_approved.html:52
+msgid "Открыть страницу"
+msgstr "Open page"
+
+#: aboard/templates/aboard/emails/comment_approved.html:56
+#: aboard/templates/aboard/emails/comment_new.html:48
+#: aboard/templates/aboard/emails/feedback.html:42
+msgid "Это письмо отправлено автоматически с сайта"
+msgstr "This is an automated message from"
+
+#: aboard/templates/aboard/emails/comment_new.html:27
+msgid "Новый комментарий"
+msgstr "New comment"
+
+#: aboard/templates/aboard/emails/comment_new.html:30
+msgid "Автор"
+msgstr "Author"
+
+#: aboard/templates/aboard/emails/comment_new.html:44
+msgid "Перейти к модерации"
+msgstr "Go to moderation"
+
+#: aboard/templates/aboard/emails/feedback.html:25 aboard/views.py:507
+msgid "Новое сообщение обратной связи"
+msgstr "New contact form message"
+
+#: aboard/templates/aboard/emails/feedback.html:28
+msgid "От"
+msgstr "From"
+
+#: aboard/templates/aboard/emails/feedback.html:38
+msgid "Ответить"
+msgstr "Reply"
+
+#: aboard/templates/aboard/feedback.html:11
+#, python-format
+msgid ""
+"Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз "
+"позже или напишите напрямую на %(moderator_email)s."
+msgstr ""
+"The message was not sent because the mail server is unavailable. Please try "
+"again later or email %(moderator_email)s directly."
+
+#: aboard/templates/aboard/feedback.html:26
+msgid "Сообщение отправлено. Спасибо за обратную связь!"
+msgstr "Your message has been sent. Thank you for getting in touch!"
+
+#: aboard/templates/aboard/item_confirm_delete.html:9
+msgid "Пометить материал удалённым?"
+msgstr "Mark this article as deleted?"
+
+#: aboard/templates/aboard/item_confirm_delete.html:12
+msgid ""
+"Материал останется в базе данных. Он будет скрыт от обычных посетителей, но "
+"останется доступен авторизованным пользователям."
+msgstr ""
+"The article will remain in the database. It will be hidden from regular "
+"visitors but available to signed-in users."
+
+#: aboard/templates/aboard/item_confirm_delete.html:15
+msgid "Материал уже помечен как удалённый."
+msgstr "This article is already marked as deleted."
+
+#: aboard/templates/aboard/item_confirm_delete.html:20
+msgid "Пометить удалённым"
+msgstr "Mark as deleted"
+
+#: aboard/templates/aboard/item_detail.html:19
+msgid "Материал помечен как удалённый и скрыт от обычных посетителей."
+msgstr "This article is marked as deleted and hidden from regular visitors."
+
+#: aboard/templates/aboard/item_detail.html:164 formapp/template_global.py:38
+msgid "Комментарий добавлен и ожидает модерации."
+msgstr "Your comment has been submitted and is awaiting moderation."
+
+#: aboard/templates/aboard/item_form.html:16
+msgid "Текущая обложка"
+msgstr "Current cover"
+
+#: aboard/templates/aboard/item_form.html:28
+msgid "SEO и социальные сети"
+msgstr "SEO and social media"
+
+#: aboard/templates/aboard/item_form.html:33
+msgid "Все поля необязательны. Пустые значения не выводятся в код страницы."
+msgstr ""
+"All fields are optional. Empty values are not included in the page markup."
+
+#: aboard/templates/aboard/item_form.html:35
+msgid "Предпросмотр поискового сниппета"
+msgstr "Search snippet preview"
+
+#: aboard/templates/aboard/item_form.html:44
+#: aboard/templates/aboard/item_form.html:84
+msgid "Заголовок материала"
+msgstr "Article title"
+
+#: aboard/templates/aboard/item_form.html:45
+#: aboard/templates/aboard/item_form.html:85
+msgid "Краткое описание материала для поисковой выдачи."
+msgstr "Short article description for search results."
+
+#: aboard/templates/aboard/item_form.html:58
+#: formapp/templates/formapp/form_generic.html:17
+msgid "Английская версия"
+msgstr "English version"
+
+#: aboard/templates/aboard/item_form.html:63
+msgid ""
+"Перевод доступен по адресу /en/ только после включения публикации. Русский "
+"текст на английской странице не подставляется."
+msgstr ""
+"The translation is available at /en/ only after publication is enabled. "
+"Russian text is not used on the English page."
+
+#: aboard/templates/aboard/mcp_api_key.html:9 aboard/views.py:127
+msgid "Ключ MCP API"
+msgstr "MCP API key"
+
+#: aboard/templates/aboard/mcp_api_key.html:10
+msgid ""
+"Один ключ даёт доступ к MCP-инструментам материалов и изображений от имени "
+"вашей учётной записи. Для каждого суперпользователя существует не более "
+"одного ключа."
+msgstr ""
+"One key provides access to article and image MCP tools on behalf of your "
+"account. Each superuser can have only one key."
+
+#: aboard/templates/aboard/mcp_api_key.html:14
+msgid "Сохраните ключ сейчас."
+msgstr "Save the key now."
+
+#: aboard/templates/aboard/mcp_api_key.html:14
+msgid ""
+"В базе хранится только его SHA-256, поэтому после обновления страницы полное "
+"значение восстановить нельзя."
+msgstr ""
+"Only its SHA-256 hash is stored in the database, so the full value cannot be "
+"recovered after you leave this page."
+
+#: aboard/templates/aboard/mcp_api_key.html:16
+msgid "Новый ключ"
+msgstr "New key"
+
+#: aboard/templates/aboard/mcp_api_key.html:20
+msgid "Идентификатор"
+msgstr "Identifier"
+
+#: aboard/templates/aboard/mcp_api_key.html:22
+msgid "Обновлён"
+msgstr "Updated"
+
+#: aboard/templates/aboard/mcp_api_key.html:24
+msgid "Последнее использование"
+msgstr "Last used"
+
+#: aboard/templates/aboard/mcp_api_key.html:25
+msgid "Ещё не использовался"
+msgstr "Not used yet"
+
+#: aboard/templates/aboard/mcp_api_key.html:27
+msgid ""
+"Полное значение ключа не хранится и не отображается. Если оно потеряно, "
+"создайте новый ключ."
+msgstr ""
+"The full key is neither stored nor displayed. If you lose it, create a new "
+"key."
+
+#: aboard/templates/aboard/mcp_api_key.html:29
+msgid "Ключ ещё не создан."
+msgstr "No key has been created yet."
+
+#: aboard/templates/aboard/mcp_api_key.html:35
+msgid "Пересоздать ключ"
+msgstr "Regenerate key"
+
+#: aboard/templates/aboard/mcp_api_key.html:35
+msgid "Создать ключ"
+msgstr "Create key"
+
+#: aboard/templates/aboard/mcp_api_key.html:37
+msgid "Текущий ключ сразу перестанет работать."
+msgstr "The current key will stop working immediately."
+
+#: aboard/templates/aboard/mcp_image_upload.html:10 aboard/views.py:139
+msgid "Изображение загружено"
+msgstr "Image uploaded"
+
+#: aboard/templates/aboard/mcp_image_upload.html:11
+msgid "Тикет использован и не может загрузить другой файл."
+msgstr "This ticket has been used and cannot upload another file."
+
+#: aboard/templates/aboard/mcp_image_upload.html:18
+msgid "Размер"
+msgstr "Size"
+
+#: aboard/templates/aboard/mcp_image_upload.html:21
+msgid "Markdown для материала"
+msgstr "Markdown for the article"
+
+#: aboard/templates/aboard/mcp_image_upload.html:24
+msgid "Запись изображения была удалена, но тикет остаётся использованным."
+msgstr "The image record has been deleted, but the ticket remains used."
+
+#: aboard/templates/aboard/mcp_image_upload.html:27 aboard/views.py:144
+msgid "Тикет истёк"
+msgstr "Ticket expired"
+
+#: aboard/templates/aboard/mcp_image_upload.html:28
+msgid ""
+"Срок загрузки по этой ссылке закончился. Создайте новый тикет через MCP-"
+"инструмент"
+msgstr "The upload link has expired. Create a new ticket with the MCP tool"
+
+#: aboard/templates/aboard/mcp_image_upload.html:30 aboard/views.py:169
+msgid "Загрузка изображения MCP"
+msgstr "MCP image upload"
+
+#: aboard/templates/aboard/mcp_image_upload.html:31
+#, python-format
+msgid ""
+"Одноразовая форма действует до <strong>%(expires_at)s</strong>. После "
+"успешной загрузки повторное использование ссылки невозможно."
+msgstr ""
+"This one-time form is valid until <strong>%(expires_at)s</strong>. The link "
+"cannot be reused after a successful upload."
+
+#: aboard/templates/aboard/mcp_image_upload.html:47
+msgid "Загрузить и подготовить для веба"
+msgstr "Upload and optimize for the web"
+
+#: aboard/views.py:110 formapp/template_global.py:28
+msgid "Публикации"
+msgstr "Publications"
+
+#: aboard/views.py:121
+msgid "Новый MCP-ключ создан. Прежний ключ больше не действует."
+msgstr "A new MCP key has been created. The previous key is no longer valid."
+
+#: aboard/views.py:162
+msgid "Изображение подготовлено для веба и сохранено. Тикет использован."
+msgstr ""
+"The image has been optimized for the web and saved. The ticket has been used."
+
+#: aboard/views.py:180
+msgid "SEO главной страницы сохранено."
+msgstr "Homepage SEO settings have been saved."
+
+#: aboard/views.py:205
+msgid "Добавить элемент"
+msgstr "Add article"
+
+#: aboard/views.py:233
+#, python-format
+msgid "Редактирование: %(title)s"
+msgstr "Editing: %(title)s"
+
+#: aboard/views.py:234
+msgid "Редактирование"
+msgstr "Editing"
+
+#: aboard/views.py:248
+#, python-format
+msgid "Материал «%(title)s» помечен как удалённый."
+msgstr "Article “%(title)s” has been marked as deleted."
+
+#: aboard/views.py:252
+#, python-format
+msgid "Удаление: %(title)s"
+msgstr "Deletion: %(title)s"
+
+#: aboard/views.py:265
+#, python-format
+msgid "Материал «%(title)s» восстановлен."
+msgstr "Article “%(title)s” has been restored."
+
+#: aboard/views.py:282 aboard/views.py:314
+msgid "Материал удалён."
+msgstr "The article has been deleted."
+
+#: aboard/views.py:285
+msgid "Английская версия не опубликована."
+msgstr "The English version is not published."
+
+#: aboard/views.py:312
+msgid "Материал не найден."
+msgstr "Article not found."
+
+#: aboard/views.py:324
+msgid "Аноним"
+msgstr "Anonymous"
+
+#: aboard/views.py:337
+msgid "Новый комментарий на модерацию"
+msgstr "New comment awaiting moderation"
+
+#: aboard/views.py:338
+#, python-format
+msgid "Новый комментарий от %(author)s (%(email)s) к элементу: %(title)s"
+msgstr "New comment from %(author)s (%(email)s) on article: %(title)s"
+
+#: aboard/views.py:340
+msgid "без email"
+msgstr "no email"
+
+#: aboard/views.py:410 formapp/template_global.py:12
+msgid "Главная"
+msgstr "Home"
+
+#: aboard/views.py:469
+msgid "Ваш комментарий одобрен"
+msgstr "Your comment has been approved"
+
+#: aboard/views.py:470
+#, python-format
+msgid ""
+"Здравствуйте, %(author)s! Ваш комментарий к элементу «%(title)s» прошел "
+"модерацию."
+msgstr "Hello, %(author)s! Your comment on “%(title)s” has been approved."
+
+#: aboard/views.py:479
+msgid "Комментарий одобрен."
+msgstr "The comment has been approved."
+
+#: aboard/views.py:482
+msgid "Комментарий удалён."
+msgstr "The comment has been deleted."
+
+#: aboard/views.py:508
+#, python-format
+msgid ""
+"От: %(name)s (%(email)s)\n"
+"\n"
+"%(message)s"
+msgstr ""
+"From: %(name)s (%(email)s)\n"
+"\n"
+"%(message)s"
+
+#: aboard/views.py:520 aboard/views.py:521 aboard/views.py:531
+#: aboard/views.py:532 formapp/template_global.py:14
+msgid "Обратная связь"
+msgstr "Contact"
+
+#: account/forms.py:18 account/forms.py:88 account/forms.py:110
+msgid "Электронная почта"
+msgstr "Email address"
+
+#: account/forms.py:19 account/forms.py:89
+msgid "Пароль"
+msgstr "Password"
+
+#: account/forms.py:20
+msgid "Повторите пароль"
+msgstr "Repeat password"
+
+#: account/forms.py:77
+#, python-format
+msgid "Слишком много неудачных попыток входа. Повторите через %(minutes)s мин."
+msgstr "Too many failed sign-in attempts. Try again in %(minutes)s min."
+
+#: account/forms.py:86
+msgid ""
+"Пожалуйста, введите правильный email и пароль. Обратите внимание, что пароль "
+"может быть чувствительным к регистру."
+msgstr ""
+"Please enter a valid email address and password. Note that the password is "
+"case-sensitive."
+
+#: account/forms.py:122 account/templates/account/password_reset_confirm.html:9
+msgid "Новый пароль"
+msgstr "New password"
+
+#: account/forms.py:123
+msgid "Подтверждение нового пароля"
+msgstr "Confirm new password"
+
+#: account/templates/account/login.html:8
+#: account/templates/account/register.html:8
+msgid "Личный кабинет"
+msgstr "Account"
+
+#: account/templates/account/login.html:9
+msgid "Вход"
+msgstr "Sign in"
+
+#: account/templates/account/login.html:12
+#: account/templates/account/password_reset_complete.html:11
+#: account/templates/account/register.html:14
+msgid "Войти"
+msgstr "Sign in"
+
+#: account/templates/account/login.html:13
+#: account/templates/account/register.html:15
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+#: account/templates/account/password_reset.html:8
+#: account/templates/account/password_reset_confirm.html:8
+msgid "Восстановление доступа"
+msgstr "Account recovery"
+
+#: account/templates/account/password_reset.html:9
+msgid "Сброс пароля"
+msgstr "Password reset"
+
+#: account/templates/account/password_reset.html:12
+msgid "Сбросить пароль"
+msgstr "Reset password"
+
+#: account/templates/account/password_reset.html:13
+#: account/templates/account/password_reset_done.html:12
+msgid "Вернуться ко входу"
+msgstr "Back to sign in"
+
+#: account/templates/account/password_reset_complete.html:9
+msgid "Пароль изменён"
+msgstr "Password changed"
+
+#: account/templates/account/password_reset_complete.html:10
+msgid "Новый пароль установлен. Теперь вы можете войти в систему."
+msgstr "Your new password has been set. You can now sign in."
+
+#: account/templates/account/password_reset_confirm.html:11
+msgid "Введите новый пароль дважды."
+msgstr "Enter the new password twice."
+
+#: account/templates/account/password_reset_confirm.html:14
+msgid "Изменить пароль"
+msgstr "Change password"
+
+#: account/templates/account/password_reset_confirm.html:17
+msgid ""
+"Ссылка недействительна или уже была использована. Запросите новую ссылку для "
+"сброса пароля."
+msgstr ""
+"This link is invalid or has already been used. Request a new password reset "
+"link."
+
+#: account/templates/account/password_reset_confirm.html:18
+msgid "Запросить новую ссылку"
+msgstr "Request a new link"
+
+#: account/templates/account/password_reset_done.html:9
+msgid "Проверьте почту"
+msgstr "Check your email"
+
+#: account/templates/account/password_reset_done.html:10
+msgid "Мы отправили инструкции по установке нового пароля."
+msgstr "We have sent instructions for setting a new password."
+
+#: account/templates/account/password_reset_done.html:11
+msgid "Если письмо не пришло, проверьте правильность адреса и папку со спамом."
+msgstr ""
+"If you have not received the email, check the address and your spam folder."
+
+#: account/templates/account/password_reset_email.html:1
+#, python-format
+msgid ""
+"Кто-то запросил сброс пароля для электронной почты %(email)s. Перейдите по "
+"ссылке ниже:"
+msgstr "A password reset was requested for %(email)s. Follow the link below:"
+
+#: account/templates/account/register.html:9
+msgid "Регистрация"
+msgstr "Sign up"
+
+#: account/templates/account/register.html:12
+msgid "Зарегистрироваться"
+msgstr "Sign up"
+
+#: account/views.py:22
+msgid "У вас нет доступа к этой странице."
+msgstr "You do not have access to this page."
+
+#: account/views.py:50
+msgid "Активируйте ваш аккаунт"
+msgstr "Activate your account"
+
+#: account/views.py:51
+#, python-format
+msgid ""
+"Пожалуйста, перейдите по следующей ссылке, чтобы активировать свой аккаунт: "
+"%(link)s"
+msgstr "Please follow this link to activate your account: %(link)s"
+
+#: account/views.py:75
+msgid "Ваш аккаунт успешно активирован! Теперь вы можете войти."
+msgstr "Your account has been activated. You can now sign in."
+
+#: formapp/template_global.py:7
+msgid "К содержимому"
+msgstr "Skip to content"
+
+#: formapp/template_global.py:8
+msgid "Основная навигация"
+msgstr "Main navigation"
+
+#: formapp/template_global.py:9
+msgid "LeonidMew — на главную"
+msgstr "LeonidMew — home"
+
+#: formapp/template_global.py:10
+msgid "Показать меню"
+msgstr "Show menu"
+
+#: formapp/template_global.py:11
+msgid "Выбор языка"
+msgstr "Language selection"
+
+#: formapp/template_global.py:13
+msgid "Резюме"
+msgstr "Resume"
+
+#: formapp/template_global.py:15
+msgid "Модерация"
+msgstr "Moderation"
+
+#: formapp/template_global.py:16
+msgid "Закрыть"
+msgstr "Close"
+
+#: formapp/template_global.py:17
+msgid "Выход"
+msgstr "Log out"
+
+#: formapp/template_global.py:18
+msgid "Админ"
+msgstr "Admin"
+
+#: formapp/template_global.py:19
+msgid "Отмена"
+msgstr "Cancel"
+
+#: formapp/template_global.py:20
+msgid "Да"
+msgstr "Yes"
+
+#: formapp/template_global.py:21 formapp/templates/formapp/profile.html:10
+msgid "Сохранить"
+msgstr "Save"
+
+#: formapp/template_global.py:22
+msgid "Отправить"
+msgstr "Send"
+
+#: formapp/template_global.py:23
+msgid "Назад"
+msgstr "Back"
+
+#: formapp/template_global.py:24
+msgid "Редактировать"
+msgstr "Edit"
+
+#: formapp/template_global.py:26
+msgid "Восстановить"
+msgstr "Restore"
+
+#: formapp/template_global.py:27
+msgid "Скачать .md"
+msgstr "Download .md"
+
+#: formapp/template_global.py:29 formapp/templates/formapp/table_generic.html:9
+msgid "Добавить"
+msgstr "Add"
+
+#: formapp/template_global.py:30
+msgid "SEO главной"
+msgstr "Homepage SEO"
+
+#: formapp/template_global.py:31
+msgid "Публикаций пока нет."
+msgstr "No publications yet."
+
+#: formapp/template_global.py:32
+msgid "Удалено"
+msgstr "Deleted"
+
+#: formapp/template_global.py:33
+msgid "Материал"
+msgstr "Article"
+
+#: formapp/template_global.py:34
+msgid "Оглавление"
+msgstr "Contents"
+
+#: formapp/template_global.py:35
+msgid "Комментарии"
+msgstr "Comments"
+
+#: formapp/template_global.py:36
+msgid "Пока нет комментариев."
+msgstr "No comments yet."
+
+#: formapp/template_global.py:37
+msgid "Добавить комментарий"
+msgstr "Add a comment"
+
+#: formapp/template_global.py:39
+msgid "Контакты"
+msgstr "Contacts"
+
+#: formapp/template_global.py:40
+msgid "Редактор"
+msgstr "Editor"
+
+#: formapp/template_global.py:41
+msgid "This site is available in English"
+msgstr "This site is available in English"
+
+#: formapp/template_global.py:42
+msgid "Open English version"
+msgstr "Open English version"
+
+#: formapp/templates/formapp/base.html:60
+msgid "Показать пароль"
+msgstr "Show password"
+
+#: formapp/templates/formapp/base.html:60
+msgid "Скрыть пароль"
+msgstr "Hide password"
+
+#: formapp/templates/formapp/form_generic.html:22
+msgid "SEO-поля английской главной страницы /en/."
+msgstr "SEO fields for the English homepage at /en/."
+
+#: formapp/templates/formapp/menu.html:1
+msgid "Дополнительная навигация"
+msgstr "Additional navigation"
+
+#: formapp/templates/formapp/profile.html:7
+msgid "Заполните форму своими данными"
+msgstr "Fill in the form with your details"
+
+#: formapp/templates/formapp/table_generic.html:15
+msgid "Поиск..."
+msgstr "Search..."
+
+#: formapp/templates/formapp/table_generic.html:15
+msgid "Поиск"
+msgstr "Search"
+
+#: formapp/templates/formapp/table_generic.html:16
+msgid "Найти"
+msgstr "Search"
+
+#: formapp/templates/formapp/table_generic.html:31
+msgid "Сортировка"
+msgstr "Sort order"
+
+#: formapp/templates/formapp/table_generic.html:35
+msgid "Действия"
+msgstr "Actions"
+
+#: formapp/templates/formapp/table_generic.html:55
+msgid "Ничего не найдено."
+msgstr "Nothing found."
+
+#: mcp_server/images.py:42
+msgid "Файл изображения пуст."
+msgstr "The image file is empty."
+
+#: mcp_server/images.py:44
+msgid "Размер файла превышает настроенный предел."
+msgstr "The file size exceeds the configured limit."
+
+#: mcp_server/images.py:51
+msgid "Поддерживаются только JPEG, PNG и WebP."
+msgstr "Only JPEG, PNG, and WebP are supported."
+
+#: mcp_server/images.py:53
+msgid "Анимированные изображения не поддерживаются."
+msgstr "Animated images are not supported."
+
+#: mcp_server/images.py:70
+msgid "Не удалось прочитать изображение или оно слишком велико."
+msgstr "The image could not be read or is too large."
+
+#: mcp_server/images.py:91
+msgid "Укажите заголовок длиной от 1 до 255 символов."
+msgstr "Enter a title between 1 and 255 characters long."
+
+#: mcp_server/images.py:93
+msgid "Укажите имя файла длиной от 1 до 255 символов."
+msgstr "Enter a filename between 1 and 255 characters long."
+
+#: mcp_server/images.py:98
+msgid "Тикет не найден или принадлежит другому администратору."
+msgstr "The ticket was not found or belongs to another administrator."
+
+#: mcp_server/images.py:100
+msgid "Тикет уже использован. Создайте новый тикет."
+msgstr "The ticket has already been used. Create a new ticket."
+
+#: mcp_server/images.py:102
+msgid "Срок действия тикета истёк. Создайте новый тикет."
+msgstr "The ticket has expired. Create a new ticket."

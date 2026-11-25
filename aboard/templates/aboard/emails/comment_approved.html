@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="ru">
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,34 +26,34 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✅ Комментарий одобрен</h1>
+            <h1>✅ {% translate "Комментарий одобрен" %}</h1>
         </div>
         <div class="body">
-            <div class="greeting">Здравствуйте, {{ comment.author_name }}!</div>
+            <div class="greeting">{% blocktranslate with author=comment.author_name %}Здравствуйте, {{ author }}!{% endblocktranslate %}</div>
             <p style="color: #555; line-height: 1.6; margin-bottom: 16px;">
-                Ваш комментарий прошёл модерацию и опубликован на сайте.
+                {% translate "Ваш комментарий прошёл модерацию и опубликован на сайте." %}
             </p>
 
-            <div class="label">К элементу</div>
+            <div class="label">{% translate "К элементу" %}</div>
             <div class="value"><a href="{{ item_url }}">{{ item.title }}</a></div>
 
-            <div class="label">Текст комментария</div>
+            <div class="label">{% translate "Текст комментария" %}</div>
             <div class="comment-box">
                 <p>{{ comment.text|linebreaksbr }}</p>
             </div>
 
             <div style="text-align: center; margin-top: 8px;">
-                <span class="badge">✓ Одобрено</span>
+                <span class="badge">✓ {% translate "Одобрено" %}</span>
             </div>
 
             <hr>
 
             <div style="text-align: center;">
-                <a href="{{ item_url }}" class="btn">📖 Открыть страницу</a>
+                <a href="{{ item_url }}" class="btn">📖 {% translate "Открыть страницу" %}</a>
             </div>
         </div>
         <div class="footer">
-            <p>Это письмо отправлено автоматически с сайта <a href="{{ site_url }}">{{ site_url }}</a></p>
+            <p>{% translate "Это письмо отправлено автоматически с сайта" %} <a href="{{ site_url }}">{{ site_url }}</a></p>
         </div>
     </div>
 </body>

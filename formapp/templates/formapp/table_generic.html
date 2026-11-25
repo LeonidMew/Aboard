@@ -1,19 +1,19 @@
 {% extends "formapp/base.html" %}
-{% load formapp_extras %}
+{% load formapp_extras i18n %}
 
 {% block content %}
 <div class="content-card p-3 p-md-4">
     <div class="page-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
         <h1 class="h3">{% if page_icon %}<i class="{{ page_icon }} me-2" aria-hidden="true"></i>{% endif %}{{ page_title }}</h1>
         {% if add_url_name %}
-        <a href="{% url add_url_name %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Добавить</a>
+        <a href="{% url add_url_name %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>{% translate "Добавить" %}</a>
         {% endif %}
     </div>
 
     <form method="get" class="search-form mb-4">
         <div class="input-group">
-            <input type="search" name="q" value="{{ search_query }}" placeholder="Поиск..." class="form-control" aria-label="Поиск">
-            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>Найти</button>
+            <input type="search" name="q" value="{{ search_query }}" placeholder="{% translate 'Поиск...' %}" class="form-control" aria-label="{% translate 'Поиск' %}">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>{% translate "Найти" %}</button>
         </div>
     </form>
 
@@ -28,11 +28,11 @@
                                 {% if icon_class %}<i class="{{ icon_class }} me-1" aria-hidden="true"></i>{% endif %}
                             {% endwith %}
                             {{ field.verbose_name|capfirst }}
-                            {% if sort_by == field.name %}<span aria-label="Сортировка">{% if sort_dir == 'asc' %}▲{% else %}▼{% endif %}</span>{% endif %}
+                            {% if sort_by == field.name %}<span aria-label="{% translate 'Сортировка' %}">{% if sort_dir == 'asc' %}▲{% else %}▼{% endif %}</span>{% endif %}
                         </a>
                     </th>
                     {% endfor %}
-                    {% if table_actions %}<th scope="col" class="text-end">Действия</th>{% endif %}
+                    {% if table_actions %}<th scope="col" class="text-end">{% translate "Действия" %}</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -52,7 +52,7 @@
                     {% endif %}
                 </tr>
                 {% empty %}
-                <tr><td colspan="{{ model_fields|length|add:1 }}" class="text-center text-secondary py-5">Ничего не найдено.</td></tr>
+                <tr><td colspan="{{ model_fields|length|add:1 }}" class="text-center text-secondary py-5">{% translate "Ничего не найдено." %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>

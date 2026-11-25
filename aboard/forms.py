@@ -1,5 +1,6 @@
 from django import forms
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 from .models import Item, Comment, HomePageSEO, transliterate_to_humanurl
 
 
@@ -20,26 +21,26 @@ class ItemForm(CustomModelForm):
     TRANSLATION_FIELD_NAMES = ENGLISH_FIELD_NAMES
 
     humanurl = forms.CharField(
-        label='ЧПУ (адрес страницы)',
+        label=_('ЧПУ (адрес страницы)'),
         max_length=255,
         required=False,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'адрес-страницы'}),
-        help_text='Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется.',
+        help_text=_('Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется.'),
     )
 
     humanurl_en = forms.CharField(
-        label='ЧПУ английской версии',
+        label=_('ЧПУ английской версии'),
         max_length=255,
         required=False,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'english-page-url'}),
-        help_text='Оставьте пустым, чтобы использовать английский заголовок.',
+        help_text=_('Оставьте пустым, чтобы использовать английский заголовок.'),
     )
 
     md_file = forms.FileField(
-        label='Загрузить .md файл',
+        label=_('Загрузить .md файл'),
         required=False,
         widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.md'}),
-        help_text='Загрузите файл .md, чтобы заполнить поле "Текст"'
+        help_text=_('Загрузите файл .md, чтобы заполнить поле "Текст"')
     )
 
     class Meta:
@@ -79,15 +80,15 @@ class ItemForm(CustomModelForm):
             'og_description_en': 'fa-solid fa-align-left',
         }
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите заголовок'}),
-            'description': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите описание'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Введите заголовок')}),
+            'description': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Введите описание')}),
             'cover': forms.FileInput(attrs={'class': 'form-control'}),
-            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'Введите текст'}),
-            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок для поисковых систем'}),
+            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': _('Введите текст')}),
+            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Заголовок для поисковых систем')}),
             'seo_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'слово, фраза, ключевые слова'}),
+            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('слово, фраза, ключевые слова')}),
             'canonical_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://example.com/page/'}),
-            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок при публикации ссылки'}),
+            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Заголовок при публикации ссылки')}),
             'og_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English title'}),
@@ -124,7 +125,7 @@ class ItemForm(CustomModelForm):
         humanurl = transliterate_to_humanurl(value)
         other_items = Item.objects.exclude(pk=self.instance.pk).only('humanurl', 'title')
         if any(item.url_slug == humanurl for item in other_items):
-            raise forms.ValidationError('Такой адрес уже используется другим материалом.')
+            raise forms.ValidationError(_('Такой адрес уже используется другим материалом.'))
         return humanurl
 
     def clean_humanurl_en(self):
@@ -134,14 +135,14 @@ class ItemForm(CustomModelForm):
         humanurl = transliterate_to_humanurl(value)
         other_items = Item.objects.exclude(pk=self.instance.pk).only('humanurl_en', 'title_en')
         if any(item.url_slug_en == humanurl for item in other_items):
-            raise forms.ValidationError('Такой английский адрес уже используется другим материалом.')
+            raise forms.ValidationError(_('Такой английский адрес уже используется другим материалом.'))
         return humanurl
 
     def clean_md_file(self):
         f = self.cleaned_data.get('md_file')
         if f:
             if not f.name.endswith('.md'):
-                raise forms.ValidationError('Можно загружать только файлы с расширением .md')
+                raise forms.ValidationError(_('Можно загружать только файлы с расширением .md'))
         return f
 
 
@@ -172,11 +173,11 @@ class HomePageSEOForm(CustomModelForm):
             'og_description_en': 'fa-solid fa-align-left',
         }
         widgets = {
-            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок главной для поисковых систем'}),
+            'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Заголовок главной для поисковых систем')}),
             'seo_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'слово, фраза, ключевые слова'}),
+            'seo_keywords': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('слово, фраза, ключевые слова')}),
             'canonical_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://example.com/'}),
-            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Заголовок при публикации ссылки'}),
+            'og_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Заголовок при публикации ссылки')}),
             'og_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'seo_title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English homepage search title'}),
@@ -199,15 +200,15 @@ class HomePageSEOForm(CustomModelForm):
 
 class MCPImageUploadForm(forms.Form):
     title = forms.CharField(
-        label='Заголовок изображения',
+        label=_('Заголовок изображения'),
         max_length=255,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: Схема работы сервиса'}),
-        help_text='Из заголовка формируются ЧПУ файла и начальный alt-текст.',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Например: Схема работы сервиса')}),
+        help_text=_('Из заголовка формируются ЧПУ файла и начальный alt-текст.'),
     )
     image = forms.FileField(
-        label='Файл изображения',
+        label=_('Файл изображения'),
         widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'}),
-        help_text='JPEG, PNG или WebP без анимации. Изображение будет подготовлено для веба и сохранено как WebP.',
+        help_text=_('JPEG, PNG или WebP без анимации. Изображение будет подготовлено для веба и сохранено как WebP.'),
     )
 
     def clean_title(self):
@@ -217,22 +218,22 @@ class MCPImageUploadForm(forms.Form):
         uploaded = self.cleaned_data['image']
         extension = uploaded.name.rsplit('.', 1)[-1].lower() if '.' in uploaded.name else ''
         if extension not in {'jpg', 'jpeg', 'png', 'webp'}:
-            raise forms.ValidationError('Разрешены только файлы .jpg, .jpeg, .png и .webp.')
+            raise forms.ValidationError(_('Разрешены только файлы .jpg, .jpeg, .png и .webp.'))
         if uploaded.size > settings.MCP_IMAGE_MAX_UPLOAD_BYTES:
-            raise forms.ValidationError('Размер файла превышает 20 MiB.')
+            raise forms.ValidationError(_('Размер файла превышает 20 MiB.'))
         return uploaded
 
 
 class CommentForm(CustomModelForm):
     author_name = forms.CharField(
-        label='Имя',
+        label=_('Имя'),
         required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя (необязательно)'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Ваше имя (необязательно)')}),
     )
     author_email = forms.EmailField(
         label='EMail',
         required=False,
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email (необязательно)'}),
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Ваш email (необязательно)')}),
     )
 
     class Meta:
@@ -240,49 +241,37 @@ class CommentForm(CustomModelForm):
         fields = ['author_name', 'author_email', 'text']
         icons = {'author_name': 'fa-solid fa-user', 'author_email': 'fa-solid fa-envelope', 'text': 'fa-solid fa-message'}
         widgets = {
-            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Текст комментария', 'maxlength': 4096}),
+            'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': _('Текст комментария'), 'maxlength': 4096}),
         }
 
     def __init__(self, *args, **kwargs):
-        language = kwargs.pop('language', 'ru')
+        kwargs.pop('language', None)
         super().__init__(*args, **kwargs)
         self.fields['author_name'].required = False
         self.fields['author_email'].required = False
         self.fields['author_name'].widget.attrs.pop('required', None)
         self.fields['author_email'].widget.attrs.pop('required', None)
-        if language == 'en':
-            self.fields['author_name'].label = 'Name'
-            self.fields['author_name'].widget.attrs['placeholder'] = 'Your name (optional)'
-            self.fields['author_email'].widget.attrs['placeholder'] = 'Your email (optional)'
-            self.fields['text'].label = 'Comment'
-            self.fields['text'].widget.attrs['placeholder'] = 'Your comment'
 
 
 class FeedbackForm(forms.Form):
     name = forms.CharField(
-        label='Имя',
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ваше имя'}),
+        label=_('Имя'),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Ваше имя')}),
     )
     email = forms.EmailField(
         label='Email',
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Ваш email'}),
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Ваш email')}),
     )
     message = forms.CharField(
-        label='Сообщение',
+        label=_('Сообщение'),
         max_length=4096,
-        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': 'Текст сообщения', 'maxlength': 4096}),
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': _('Текст сообщения'), 'maxlength': 4096}),
     )
 
     def __init__(self, *args, **kwargs):
-        language = kwargs.pop('language', 'ru')
+        kwargs.pop('language', None)
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             field.widget_name = field.widget.__class__.__name__
             field.icon = {'name': 'fa-solid fa-user', 'email': 'fa-solid fa-envelope', 'message': 'fa-solid fa-paper-plane'}.get(name, '')
             field.subheader = None
-        if language == 'en':
-            self.fields['name'].label = 'Name'
-            self.fields['name'].widget.attrs['placeholder'] = 'Your name'
-            self.fields['email'].widget.attrs['placeholder'] = 'Your email'
-            self.fields['message'].label = 'Message'
-            self.fields['message'].widget.attrs['placeholder'] = 'Your message'

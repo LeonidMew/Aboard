@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="ru">
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,24 +22,24 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✉️ Новое сообщение обратной связи</h1>
+            <h1>✉️ {% translate "Новое сообщение обратной связи" %}</h1>
         </div>
         <div class="body">
-            <div class="label">От</div>
+            <div class="label">{% translate "От" %}</div>
             <div class="value">{{ name }} &lt;{{ email }}&gt;</div>
 
-            <div class="label">Сообщение</div>
+            <div class="label">{% translate "Сообщение" %}</div>
             <div class="message-box">
                 <p>{{ message|linebreaksbr }}</p>
             </div>
 
             <hr>
 
-            <div class="label">Ответить</div>
+            <div class="label">{% translate "Ответить" %}</div>
             <div class="value"><a href="mailto:{{ email }}">{{ email }}</a></div>
         </div>
         <div class="footer">
-            <p>Это письмо отправлено автоматически с сайта <a href="{{ site_url }}">{{ site_url }}</a></p>
+            <p>{% translate "Это письмо отправлено автоматически с сайта" %} <a href="{{ site_url }}">{{ site_url }}</a></p>
         </div>
     </div>
 </body>

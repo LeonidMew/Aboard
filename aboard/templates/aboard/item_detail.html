@@ -1,6 +1,6 @@
 {% extends "formapp/base.html" %}
 {% load static %}
-{% load formapp_extras %}
+{% load formapp_extras i18n %}
 
 {% block contentHead %}
 <link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
@@ -16,7 +16,7 @@
 
     {% if item.is_deleted %}
     <div class="alert alert-danger" role="alert">
-        <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>{% if request.site_language == 'en' %}This article is marked as deleted and hidden from regular visitors.{% else %}Материал помечен как удалённый и скрыт от обычных посетителей.{% endif %}
+        <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>{% translate "Материал помечен как удалённый и скрыт от обычных посетителей." %}
     </div>
     {% endif %}
 
@@ -161,7 +161,7 @@ $(function() {
 });
 {% if request.GET.submitted %}
 $(function() {
-    showInfoPopup({{ ui.comment_pending|json_ld }});
+    showInfoPopup('{% translate "Комментарий добавлен и ожидает модерации."|escapejs %}');
 });
 {% endif %}
 </script>

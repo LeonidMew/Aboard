@@ -1,9 +1,10 @@
 {% extends "formapp/base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="page-heading">
-    <p class="page-eyebrow">Администрирование</p>
-    <h1 class="h2"><i class="fa-solid fa-check-to-slot me-2" aria-hidden="true"></i>Модерация комментариев</h1>
+    <p class="page-eyebrow">{% translate "Администрирование" %}</p>
+    <h1 class="h2"><i class="fa-solid fa-check-to-slot me-2" aria-hidden="true"></i>{% translate "Модерация комментариев" %}</h1>
 </div>
 
 {% if pending_comments %}
@@ -25,10 +26,10 @@
                     {% csrf_token %}
                     <input type="hidden" name="comment_id" value="{{ comment.pk }}">
                     <button type="submit" name="action" value="approve" class="btn btn-success">
-                        <i class="fa-solid fa-check me-2" aria-hidden="true"></i>Одобрить
+                        <i class="fa-solid fa-check me-2" aria-hidden="true"></i>{% translate "Одобрить" %}
                     </button>
                     <button type="submit" name="action" value="delete" class="btn btn-outline-danger">
-                        <i class="fa-solid fa-trash me-2" aria-hidden="true"></i>Удалить
+                        <i class="fa-solid fa-trash me-2" aria-hidden="true"></i>{% translate "Удалить" %}
                     </button>
                 </form>
             </div>
@@ -37,6 +38,6 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="alert alert-light border text-center py-5 mb-0">Нет комментариев на модерации.</div>
+<div class="alert alert-light border text-center py-5 mb-0">{% translate "Нет комментариев на модерации." %}</div>
 {% endif %}
 {% endblock %}

@@ -1,17 +1,18 @@
 {% extends "formapp/base.html" %}
+{% load i18n %}
 
 {% block contentForm %}
 <div class="auth-shell">
     <div class="form-card">
         <div class="card-body p-4 p-md-5">
-            <p class="page-eyebrow">Личный кабинет</p>
-            <h1 class="h3 mb-4">Регистрация</h1>
+            <p class="page-eyebrow">{% translate "Личный кабинет" %}</p>
+            <h1 class="h3 mb-4">{% translate "Регистрация" %}</h1>
             <form method="post" class="form-tag">
                 {% include "formapp/formfields.html" %}
-                <button type="submit" class="btn btn-primary w-100 mt-2">Зарегистрироваться</button>
+                <button type="submit" class="btn btn-primary w-100 mt-2">{% translate "Зарегистрироваться" %}</button>
                 <div class="d-flex justify-content-center gap-3 mt-4">
-                    <a href="{% url 'login' %}">Войти</a>
-                    <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+                    <a href="{% url 'login' %}">{% translate "Войти" %}</a>
+                    <a href="{% url 'password_reset' %}">{% translate "Забыли пароль?" %}</a>
                 </div>
             </form>
         </div>

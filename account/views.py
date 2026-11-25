@@ -8,6 +8,7 @@ from django.contrib.auth import views as auth_views
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from .forms import CustomUserCreationForm, LoginForm, CustomPasswordResetForm, CustomSetPasswordForm
 from .models import CustomUser
 
@@ -18,7 +19,7 @@ def check_access(view_func):
     @wraps(view_func)
     def _wrapped_view(request, *args, **kwargs):
         if not request.user.is_staff:
-            messages.error(request, 'У вас нет доступа к этой странице.')
+            messages.error(request, _('У вас нет доступа к этой странице.'))
             return redirect('login')
         return view_func(request, *args, **kwargs)
     return login_required(_wrapped_view, login_url='login')
@@ -46,8 +47,8 @@ class RegisterView(CreateView):
         activation_link = f"{scheme}://{current_site}/account/activate/{user.confirmation_token}/"
 
         send_mail(
-            'Активируйте ваш аккаунт',
-            f'Пожалуйста, перейдите по следующей ссылке, чтобы активировать свой аккаунт: {activation_link}',
+            _('Активируйте ваш аккаунт'),
+            _('Пожалуйста, перейдите по следующей ссылке, чтобы активировать свой аккаунт: %(link)s') % {'link': activation_link},
             settings.DEFAULT_FROM_EMAIL,
             [user.email],
             fail_silently=False,
@@ -71,7 +72,7 @@ def activate_account(request, token):
         user.confirmation_token = None
         user.confirmation_token_created_at = None
         user.save()
-        messages.success(request, 'Ваш аккаунт успешно активирован! Теперь вы можете войти.')
+        messages.success(request, _('Ваш аккаунт успешно активирован! Теперь вы можете войти.'))
         return redirect('login')
     return redirect('register')
 

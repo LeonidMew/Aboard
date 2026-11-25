@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 import logging
 from account.models import MCPAPIKey
@@ -106,7 +107,7 @@ def item_list(request):
     seo_settings = HomePageSEO.objects.first()
     context = {
         'items': items,
-        'page_title': 'Publications' if language == 'en' else 'Публикации',
+        'page_title': _('Публикации'),
         'seo': homepage_seo_context(request, seo_settings),
     }
     return render(request, 'aboard/item_list.html', context)
@@ -117,13 +118,13 @@ def mcp_api_key_manage(request):
     raw_key = None
     if request.method == 'POST':
         raw_key, api_key = MCPAPIKey.issue_for_user(request.user)
-        messages.success(request, 'Новый MCP-ключ создан. Прежний ключ больше не действует.')
+        messages.success(request, _('Новый MCP-ключ создан. Прежний ключ больше не действует.'))
     else:
         api_key = MCPAPIKey.objects.filter(user=request.user).first()
     return render(request, 'aboard/mcp_api_key.html', {
         'api_key': api_key,
         'raw_key': raw_key,
-        'page': {'title': 'Ключ MCP API'},
+        'page': {'title': _('Ключ MCP API')},
     })
 
 
@@ -135,12 +136,12 @@ def mcp_image_upload(request, ticket_id):
         return render(request, 'aboard/mcp_image_upload.html', {
             'ticket': ticket,
             'image': image,
-            'page': {'title': 'Изображение загружено'},
+            'page': {'title': _('Изображение загружено')},
         }, status=200 if request.method == 'GET' else 409)
     if ticket.is_expired:
         return render(request, 'aboard/mcp_image_upload.html', {
             'ticket': ticket,
-            'page': {'title': 'Тикет истёк'},
+            'page': {'title': _('Тикет истёк')},
         }, status=410)
 
     if request.method == 'POST':
@@ -158,14 +159,14 @@ def mcp_image_upload(request, ticket_id):
             except ImageUploadError as exc:
                 form.add_error('image', exc.message)
             else:
-                messages.success(request, 'Изображение подготовлено для веба и сохранено. Тикет использован.')
+                messages.success(request, _('Изображение подготовлено для веба и сохранено. Тикет использован.'))
                 return redirect('mcp_image_upload', ticket_id=ticket.pk)
     else:
         form = MCPImageUploadForm()
     return render(request, 'aboard/mcp_image_upload.html', {
         'ticket': ticket,
         'form': form,
-        'page': {'title': 'Загрузка изображения MCP'},
+        'page': {'title': _('Загрузка изображения MCP')},
     })
 
 
@@ -176,14 +177,14 @@ def homepage_seo_edit(request):
         form = HomePageSEOForm(request.POST, request.FILES, instance=seo_settings)
         if form.is_valid():
             form.save()
-            messages.success(request, 'SEO главной страницы сохранено.')
+            messages.success(request, _('SEO главной страницы сохранено.'))
             return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = HomePageSEOForm(instance=seo_settings)
     context = {
         'form': form,
-        'form_title': 'SEO главной страницы',
-        'page': {'title': 'SEO главной страницы'},
+        'form_title': _('SEO главной страницы'),
+        'page': {'title': _('SEO главной страницы')},
     }
     return render(request, 'formapp/form_generic.html', context)
 
@@ -201,7 +202,7 @@ def item_create(request):
             return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm()
-    context = {'form': form, 'form_title': 'Добавить элемент', 'page_title': 'Добавить элемент'}
+    context = {'form': form, 'form_title': _('Добавить элемент'), 'page_title': _('Добавить элемент')}
     return render(request, 'aboard/item_form.html', context)
 
 
@@ -227,7 +228,11 @@ def item_edit(request, pk):
             return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm(instance=item)
-    context = {'form': form, 'form_title': f'Редактирование: {item.title}', 'page_title': 'Редактирование'}
+    context = {
+        'form': form,
+        'form_title': _('Редактирование: %(title)s') % {'title': item.title},
+        'page_title': _('Редактирование'),
+    }
     return render(request, 'aboard/item_form.html', context)
 
 
@@ -240,11 +245,11 @@ def item_delete(request, pk):
             item.is_deleted = True
             item.deleted_at = timezone.now()
             item.save(update_fields=['is_deleted', 'deleted_at'])
-        messages.success(request, f'Материал «{item.title}» помечен как удалённый.')
+        messages.success(request, _('Материал «%(title)s» помечен как удалённый.') % {'title': item.title})
         return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     context = {
         'item': item,
-        'page': {'title': f'Удаление: {item.title}'},
+        'page': {'title': _('Удаление: %(title)s') % {'title': item.title}},
     }
     return render(request, 'aboard/item_confirm_delete.html', context)
 
@@ -257,7 +262,7 @@ def item_restore(request, pk):
         item.is_deleted = False
         item.deleted_at = None
         item.save(update_fields=['is_deleted', 'deleted_at'])
-    messages.success(request, f'Материал «{item.title}» восстановлен.')
+    messages.success(request, _('Материал «%(title)s» восстановлен.') % {'title': item.title})
     return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
 
 
@@ -274,10 +279,10 @@ def item_download_text(request, pk):
 def item_detail_legacy(request, pk):
     item = get_object_or_404(Item, pk=pk)
     if item.is_deleted and not request.user.is_authenticated:
-        raise Http404('Материал удалён.')
+        raise Http404(_('Материал удалён.'))
     if request.site_language == 'en':
         if not item.is_published_en:
-            raise Http404('Английская версия не опубликована.')
+            raise Http404(_('Английская версия не опубликована.'))
         return redirect(item.get_absolute_url_en(), permanent=True)
     return redirect(item, permanent=True)
 
@@ -304,9 +309,9 @@ def item_detail(request, humanurl):
                 None,
             )
     if item is None:
-        raise Http404('Материал не найден.')
+        raise Http404(_('Материал не найден.'))
     if item.is_deleted and not request.user.is_authenticated:
-        raise Http404('Материал удалён.')
+        raise Http404(_('Материал удалён.'))
     localize_item(item, language)
     has_english = set_item_language_urls(request, item)
     comments = item.comments.filter(is_approved=True)
@@ -316,7 +321,7 @@ def item_detail(request, humanurl):
             comment = comment_form.save(commit=False)
             comment.item = item
             if not comment.author_name:
-                comment.author_name = 'Anonymous' if english else 'Аноним'
+                comment.author_name = _('Аноним')
             comment.save()
             site_url = request.build_absolute_uri('/')[:-1]
             moderation_url = request.build_absolute_uri('/aboard/moderation/')
@@ -329,8 +334,12 @@ def item_detail(request, humanurl):
                 'site_url': site_url,
             })
             email_msg = EmailMultiAlternatives(
-                'Новый комментарий на модерацию',
-                f'Новый комментарий от {comment.author_name} ({comment.author_email or "без email"}) к элементу: {item.title}',
+                _('Новый комментарий на модерацию'),
+                _('Новый комментарий от %(author)s (%(email)s) к элементу: %(title)s') % {
+                    'author': comment.author_name,
+                    'email': comment.author_email or _('без email'),
+                    'title': item.title,
+                },
                 settings.DEFAULT_FROM_EMAIL,
                 [settings.MODERATOR_EMAIL],
                 reply_to=[comment.author_email] if comment.author_email else None,
@@ -398,7 +407,7 @@ def item_detail(request, humanurl):
                     {
                         '@type': 'ListItem',
                         'position': 1,
-                        'name': 'Home' if english else 'Главная',
+                        'name': _('Главная'),
                         'item': site_url,
                     },
                     {
@@ -457,17 +466,20 @@ def comment_moderation(request):
                     'site_url': site_url,
                 })
                 send_mail(
-                    'Ваш комментарий одобрен',
-                    f'Здравствуйте, {comment.author_name}! Ваш комментарий к элементу «{comment.item.title}» прошел модерацию.',
+                    _('Ваш комментарий одобрен'),
+                    _('Здравствуйте, %(author)s! Ваш комментарий к элементу «%(title)s» прошел модерацию.') % {
+                        'author': comment.author_name,
+                        'title': comment.item.title,
+                    },
                     settings.DEFAULT_FROM_EMAIL,
                     [comment.author_email],
                     fail_silently=True,
                     html_message=html_message,
                 )
-            messages.success(request, 'Комментарий одобрен.')
+            messages.success(request, _('Комментарий одобрен.'))
         elif action == 'delete':
             comment.delete()
-            messages.success(request, 'Комментарий удалён.')
+            messages.success(request, _('Комментарий удалён.'))
         return redirect('en:comment_moderation' if request.site_language == 'en' else 'comment_moderation')
     for comment in pending_comments:
         language = 'en' if request.site_language == 'en' and comment.item.is_published_en else 'ru'
@@ -478,7 +490,6 @@ def comment_moderation(request):
 
 def feedback(request):
     language = request.site_language
-    english = language == 'en'
     if request.method == 'POST':
         form = FeedbackForm(request.POST, language=language)
         if form.is_valid():
@@ -493,8 +504,8 @@ def feedback(request):
                 'site_url': site_url,
             })
             email_msg = EmailMultiAlternatives(
-                'Новое сообщение обратной связи',
-                f'От: {name} ({email})\n\n{message}',
+                _('Новое сообщение обратной связи'),
+                _('От: %(name)s (%(email)s)\n\n%(message)s') % {'name': name, 'email': email, 'message': message},
                 settings.DEFAULT_FROM_EMAIL,
                 [settings.MODERATOR_EMAIL],
                 reply_to=[email],
@@ -506,8 +517,8 @@ def feedback(request):
                 logger.exception('Не удалось отправить письмо обратной связи')
                 context = {
                     'form': form,
-                    'form_title': 'Contact' if english else 'Обратная связь',
-                    'page_title': 'Contact' if english else 'Обратная связь',
+                    'form_title': _('Обратная связь'),
+                    'page_title': _('Обратная связь'),
                     'mail_error': True,
                     'moderator_email': settings.MODERATOR_EMAIL,
                 }
@@ -517,7 +528,7 @@ def feedback(request):
         form = FeedbackForm(language=language)
     context = {
         'form': form,
-        'form_title': 'Contact' if english else 'Обратная связь',
-        'page_title': 'Contact' if english else 'Обратная связь',
+        'form_title': _('Обратная связь'),
+        'page_title': _('Обратная связь'),
     }
     return render(request, 'aboard/feedback.html', context)

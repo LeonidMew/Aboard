@@ -1,5 +1,5 @@
 {% extends "formapp/base.html" %}
-{% load static formapp_extras %}
+{% load static formapp_extras i18n %}
 
 {% block contentForm %}
 <div class="form-card">
@@ -13,7 +13,7 @@
             {% endif %}
             {% if form.instance.pk and form.instance.cover %}
             <div class="mb-4">
-                <p class="form-label">Текущая обложка</p>
+                <p class="form-label">{% translate "Текущая обложка" %}</p>
                 <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.title }}" class="img-thumbnail current-cover">
             </div>
             {% endif %}
@@ -25,14 +25,14 @@
             <div class="card mt-4 mb-4 border">
                 <div class="card-header bg-white p-0">
                     <button class="btn btn-link w-100 text-start text-decoration-none p-3" type="button" data-bs-toggle="collapse" data-bs-target="#seo-fields" aria-expanded="{% if form.instance.pk or form.has_seo_errors %}true{% else %}false{% endif %}" aria-controls="seo-fields">
-                        <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>SEO и социальные сети
+                        <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>{% translate "SEO и социальные сети" %}
                     </button>
                 </div>
                 <div class="collapse{% if form.instance.pk or form.has_seo_errors %} show{% endif %}" id="seo-fields">
                     <div class="card-body border-top">
-                        <p class="text-secondary small mb-4">Все поля необязательны. Пустые значения не выводятся в код страницы.</p>
+                        <p class="text-secondary small mb-4">{% translate "Все поля необязательны. Пустые значения не выводятся в код страницы." %}</p>
                         <div class="search-result-preview mb-4">
-                            <p class="form-label">Предпросмотр поискового сниппета</p>
+                            <p class="form-label">{% translate "Предпросмотр поискового сниппета" %}</p>
                             <div class="search-result-card">
                                 <div class="search-result-site">
                                     <img src="{% static 'aboard/i/favicon.png' %}" alt="" width="30" height="30">
@@ -41,8 +41,8 @@
                                         <small id="search-preview-url">{{ request.scheme }}://{{ request.get_host }}/…</small>
                                     </div>
                                 </div>
-                                <div class="search-result-title" id="search-preview-title">{{ form.seo_title.value|default:form.instance.title|default:"Заголовок материала" }}</div>
-                                <p class="search-result-description" id="search-preview-description">{{ form.seo_description.value|default:form.instance.description|default:"Краткое описание материала для поисковой выдачи." }}</p>
+                                <div class="search-result-title" id="search-preview-title">{{ form.seo_title.value|default:form.instance.title|default:_("Заголовок материала") }}</div>
+                                <p class="search-result-description" id="search-preview-description">{{ form.seo_description.value|default:form.instance.description|default:_("Краткое описание материала для поисковой выдачи.") }}</p>
                             </div>
                         </div>
                         {% for field in form.seo_fields %}
@@ -55,12 +55,12 @@
             <div class="card mt-4 mb-4 border">
                 <div class="card-header bg-white p-0">
                     <button class="btn btn-link w-100 text-start text-decoration-none p-3" type="button" data-bs-toggle="collapse" data-bs-target="#english-fields" aria-expanded="{% if form.instance.is_published_en or form.has_translation_errors %}true{% else %}false{% endif %}" aria-controls="english-fields">
-                        <i class="fa-solid fa-language me-2" aria-hidden="true"></i>Английская версия
+                        <i class="fa-solid fa-language me-2" aria-hidden="true"></i>{% translate "Английская версия" %}
                     </button>
                 </div>
                 <div class="collapse{% if form.instance.is_published_en or form.has_translation_errors %} show{% endif %}" id="english-fields">
                     <div class="card-body border-top">
-                        <p class="text-secondary small mb-4">Перевод доступен по адресу /en/ только после включения публикации. Русский текст на английской странице не подставляется.</p>
+                        <p class="text-secondary small mb-4">{% translate "Перевод доступен по адресу /en/ только после включения публикации. Русский текст на английской странице не подставляется." %}</p>
                         {% for field in form.translation_fields %}
                             {% include "formapp/formfield.html" %}
                         {% endfor %}
@@ -81,8 +81,8 @@
 <script nonce="{{ request.csp_nonce }}">
 $(function() {
     function updateSearchPreview() {
-        var title = $('#id_seo_title').val() || $('#id_title').val() || 'Заголовок материала';
-        var description = $('#id_seo_description').val() || $('#id_description').val() || 'Краткое описание материала для поисковой выдачи.';
+        var title = $('#id_seo_title').val() || $('#id_title').val() || '{% translate "Заголовок материала"|escapejs %}';
+        var description = $('#id_seo_description').val() || $('#id_description').val() || '{% translate "Краткое описание материала для поисковой выдачи."|escapejs %}';
         var url = $('#id_canonical_url').val() || '{{ request.scheme }}://{{ request.get_host }}/…';
 
         $('#search-preview-title').text(title);

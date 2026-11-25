@@ -1,5 +1,5 @@
 {% extends "formapp/base.html" %}
-{% load formapp_extras %}
+{% load formapp_extras i18n %}
 
 {% block contentForm %}
 <div class="form-card">
@@ -8,7 +8,7 @@
         <h1 class="h3 mb-4"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>{{ ui.feedback }}</h1>
         {% if mail_error %}
         <div class="alert alert-danger" role="alert">
-            {% if request.site_language == 'en' %}The message was not sent because the mail server is unavailable. Please try again later or email {{ moderator_email }} directly.{% else %}Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз позже или напишите напрямую на {{ moderator_email }}.{% endif %}
+            {% blocktranslate %}Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз позже или напишите напрямую на {{ moderator_email }}.{% endblocktranslate %}
         </div>
         {% endif %}
         <form method="POST" class="form-tag">
@@ -23,7 +23,7 @@
 <script nonce="{{ request.csp_nonce }}">
 {% if request.GET.submitted %}
 $(function() {
-    showInfoPopup({% if request.site_language == 'en' %}'Your message has been sent. Thank you for getting in touch!'{% else %}'Сообщение отправлено. Спасибо за обратную связь!'{% endif %});
+    showInfoPopup('{% translate "Сообщение отправлено. Спасибо за обратную связь!"|escapejs %}');
 });
 {% endif %}
 </script>

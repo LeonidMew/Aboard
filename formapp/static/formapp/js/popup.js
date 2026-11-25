@@ -11,7 +11,7 @@
     }
 
     function resetButtons() {
-        confirmButton.textContent = modalElement.dataset.confirmLabel || 'Да';
+        confirmButton.textContent = modalElement.dataset.confirmLabel || '';
         cancelButton.hidden = false;
     }
 

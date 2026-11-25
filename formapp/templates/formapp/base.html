@@ -1,4 +1,4 @@
-{% load static formapp_extras %}<!doctype html>
+{% load static formapp_extras i18n %}<!doctype html>
 <html lang="{{ request.site_language|default:'ru' }}">
 <head>
     <meta charset="utf-8">
@@ -57,7 +57,7 @@
     <noscript><div><img src="https://mc.yandex.ru/watch/{{ metrika_id }}" style="position:absolute; left:-9999px;" alt=""></div></noscript>
     {% endif %}
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-show-password-label="{% translate 'Показать пароль' %}" data-hide-password-label="{% translate 'Скрыть пароль' %}">
     <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-primary text-white rounded" href="#main-content">{{ ui.skip }}</a>
     <header>
         <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm" aria-label="{{ ui.navigation }}">

@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from .models import CustomUser, LoginAttempt
 from formapp.formsCustom import CustomModelForm
 import math
@@ -14,9 +15,9 @@ class CustomUserCreationForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super(CustomUserCreationForm, self).__init__(*args, **kwargs)
-        self.fields['email'].label = 'Электронная почта'
-        self.fields['password1'].label = 'Пароль'
-        self.fields['password2'].label = 'Повторите пароль'
+        self.fields['email'].label = _('Электронная почта')
+        self.fields['password1'].label = _('Пароль')
+        self.fields['password2'].label = _('Повторите пароль')
 
         for name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-control'})
@@ -73,7 +74,7 @@ class LoginThrottleMixin:
         remaining_seconds = (blocked_until - timezone.now()).total_seconds()
         remaining_minutes = max(1, math.ceil(remaining_seconds / 60))
         raise forms.ValidationError(
-            f'Слишком много неудачных попыток входа. Повторите через {remaining_minutes} мин.',
+            _('Слишком много неудачных попыток входа. Повторите через %(minutes)s мин.') % {'minutes': remaining_minutes},
             code='login_throttled',
         )
 
@@ -82,10 +83,10 @@ class LoginForm(LoginThrottleMixin, AuthenticationForm):
     username = forms.EmailField(widget=forms.EmailInput(attrs={'autofocus': True}))
     def __init__(self, *args, **kwargs):
         super(LoginForm, self).__init__(*args, **kwargs)
-        self.error_messages['invalid_login'] = 'Пожалуйста, введите правильный email и пароль. Обратите внимание, что пароль может быть чувствительным к регистру.'
+        self.error_messages['invalid_login'] = _('Пожалуйста, введите правильный email и пароль. Обратите внимание, что пароль может быть чувствительным к регистру.')
 
-        self.fields['username'].label = 'Электронная почта'
-        self.fields['password'].label = 'Пароль'
+        self.fields['username'].label = _('Электронная почта')
+        self.fields['password'].label = _('Пароль')
 
         for name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-control'})
@@ -106,7 +107,7 @@ class ThrottledAdminAuthenticationForm(LoginThrottleMixin, AdminAuthenticationFo
 class CustomPasswordResetForm(PasswordResetForm):
     def __init__(self, *args, **kwargs):
         super(CustomPasswordResetForm, self).__init__(*args, **kwargs)
-        self.fields['email'].label = "Электронная почта"
+        self.fields['email'].label = _('Электронная почта')
         #self.fields['email'].widget.attrs.update({'class': 'form-control'})
         for name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-control'})
@@ -118,8 +119,8 @@ class CustomPasswordResetForm(PasswordResetForm):
 class CustomSetPasswordForm(SetPasswordForm):
     def __init__(self, *args, **kwargs):
         super(CustomSetPasswordForm, self).__init__(*args, **kwargs)
-        self.fields['new_password1'].label = "Новый пароль"
-        self.fields['new_password2'].label = "Подтверждение нового пароля"
+        self.fields['new_password1'].label = _('Новый пароль')
+        self.fields['new_password2'].label = _('Подтверждение нового пароля')
         #self.fields['new_password1'].widget.attrs.update({'class': 'form-control'})
         #self.fields['new_password2'].widget.attrs.update({'class': 'form-control'})
 
