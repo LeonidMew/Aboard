@@ -76,6 +76,7 @@
                 </div>
                 <div class="collapse navbar-collapse order-lg-1" id="main-navigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        {% if not user.is_superuser %}
                         <li class="nav-item">
                             <a href="{% language_url 'item_list' %}" class="nav-link{% if request.resolver_match.url_name == 'item_list' %} active{% endif %}"><i class="fa-solid fa-house me-2" aria-hidden="true"></i>{{ ui.home }}</a>
                         </li>
@@ -85,7 +86,14 @@
                         <li class="nav-item">
                             <a href="{% language_url 'feedback' %}" class="nav-link{% if request.resolver_match.url_name == 'feedback' %} active{% endif %}"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>{{ ui.feedback }}</a>
                         </li>
+                        {% endif %}
                         {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a href="{% language_url 'homepage_seo_edit' %}" class="nav-link{% if request.resolver_match.url_name == 'homepage_seo_edit' %} active{% endif %}"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>{{ ui.home_seo }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% language_url 'mcp_api_key_manage' %}" class="nav-link{% if request.resolver_match.url_name == 'mcp_api_key_manage' %} active{% endif %}"><i class="fa-solid fa-key me-2" aria-hidden="true"></i>MCP API</a>
+                        </li>
                         <li class="nav-item">
                             <a href="{% language_url 'comment_moderation' %}" class="nav-link{% if request.resolver_match.url_name == 'comment_moderation' %} active{% endif %}"><i class="fa-solid fa-check-to-slot me-2" aria-hidden="true"></i>{{ ui.moderation }}</a>
                         </li>
