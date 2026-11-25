@@ -145,13 +145,12 @@ def save_validated(item):
     return item
 
 
-def serialize_item(item):
-    return {
+def serialize_item(item, include_text=True):
+    result = {
         'id': item.pk,
         'title': item.title,
         'humanurl': item.url_slug,
         'description': item.description,
-        'text': item.text,
         'show_toc': item.show_toc,
         'url': item.get_absolute_url(),
         'cover_url': item.cover.url if item.cover else None,
@@ -167,6 +166,9 @@ def serialize_item(item):
         'deleted_at': item.deleted_at.isoformat() if item.deleted_at else None,
         'created_at': item.created_at.isoformat(),
     }
+    if include_text:
+        result['text'] = item.text
+    return result
 
 
 def serialize_image(image):
@@ -232,7 +234,7 @@ def get_image(image_id):
 
 @tool(
     'material_list',
-    'Возвращает постраничный список материалов с полными данными, включая Markdown и SEO. Используйте query для поиска, limit и offset для обхода большой базы. Мягко удалённые записи по умолчанию скрыты; include_deleted=true нужен только для последующего восстановления или административного анализа. Для чтения одной известной записи эффективнее material_get.',
+    'Возвращает постраничный список материалов с метаданными и SEO, но без поля text с Markdown. Используйте query для поиска, limit и offset для обхода большой базы. Мягко удалённые записи по умолчанию скрыты; include_deleted=true нужен только для последующего восстановления или административного анализа. Для получения текста и чтения одной известной записи используйте material_get.',
     MaterialListInput,
 )
 def material_list(data, user):
@@ -243,7 +245,7 @@ def material_list(data, user):
         items = items.filter(Q(title__icontains=data.query) | Q(description__icontains=data.query))
     total = items.count()
     selected = list(items[data.offset:data.offset + data.limit])
-    return {'items': [serialize_item(item) for item in selected], 'total': total, 'limit': data.limit, 'offset': data.offset}
+    return {'items': [serialize_item(item, include_text=False) for item in selected], 'total': total, 'limit': data.limit, 'offset': data.offset}
 
 
 @tool(
