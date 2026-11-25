@@ -103,6 +103,12 @@
             <a href="{{ english_suggestion_url }}" class="btn btn-primary btn-sm text-nowrap" data-language-choice="en">{{ ui.suggestion_link }}</a>
         </div>
         {% endif %}
+        {% if show_russian_suggestion %}
+        <div class="alert alert-primary d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" role="alert">
+            <strong>{{ ui.russian_suggestion }}</strong>
+            <a href="{{ russian_suggestion_url }}" class="btn btn-primary btn-sm text-nowrap" data-language-choice="ru">{{ ui.russian_suggestion_link }}</a>
+        </div>
+        {% endif %}
         {% if messages %}
         <div class="messages mb-4" aria-live="polite">
             {% for message in messages %}

@@ -915,6 +915,14 @@ msgstr "This site is available in English"
 msgid "Open English version"
 msgstr "Open English version"
 
+#: formapp/template_global.py:43
+msgid "Этот сайт доступен на русском языке"
+msgstr "Этот сайт доступен на русском языке"
+
+#: formapp/template_global.py:44
+msgid "Открыть русскую версию"
+msgstr "Открыть русскую версию"
+
 #: formapp/templates/formapp/base.html:60
 msgid "Показать пароль"
 msgstr "Show password"
