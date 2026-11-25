@@ -58,6 +58,7 @@ INSTALLED_APPS = [
 if STATICPROD:
     MIDDLEWARE = [
         'django.middleware.security.SecurityMiddleware',
+        'app.middleware.SiteLanguageMiddleware',
         'app.middleware.CspNonceMiddleware',
         'app.middleware.SeoRobotsMiddleware',
         'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -71,6 +72,7 @@ if STATICPROD:
 else:
     MIDDLEWARE = [
         'django.middleware.security.SecurityMiddleware',
+        'app.middleware.SiteLanguageMiddleware',
         'app.middleware.CspNonceMiddleware',
         'app.middleware.SeoRobotsMiddleware',
 #        'whitenoise.middleware.WhiteNoiseMiddleware',

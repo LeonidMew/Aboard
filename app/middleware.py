@@ -1,6 +1,21 @@
 import base64
 import os
 
+from django.utils import translation
+
+
+class SiteLanguageMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        language = 'en' if request.path_info == '/en' or request.path_info.startswith('/en/') else 'ru'
+        request.site_language = language
+        translation.activate(language)
+        response = self.get_response(request)
+        response['Content-Language'] = language
+        return response
+
 
 class SeoRobotsMiddleware:
     def __init__(self, get_response):
@@ -8,7 +23,9 @@ class SeoRobotsMiddleware:
 
     def __call__(self, request):
         path = request.path_info
-        request.noindex = path.startswith('/account/') or path in {'/feedback/', '/aboard/feedback/'}
+        request.noindex = path.startswith('/account/') or path in {
+            '/feedback/', '/aboard/feedback/', '/en/feedback/', '/en/aboard/feedback/',
+        }
         response = self.get_response(request)
         if request.noindex:
             response['X-Robots-Tag'] = 'noindex, nofollow'

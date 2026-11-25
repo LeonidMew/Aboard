@@ -32,6 +32,7 @@ urlpatterns = [
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('admin-panel/', admin.site.urls),
+    path('en/', include(('aboard.urls', 'en'), namespace='en')),
     path('aboard/', include('aboard.urls')),
     path('form/', include('formapp.urls')),
     path('account/', include('account.urls')),

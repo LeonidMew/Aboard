@@ -5,8 +5,30 @@
     <div class="card-body p-4 p-md-5">
         <h1 class="h3 mb-4">{% if page_icon %}<i class="{{ page_icon }} me-2" aria-hidden="true"></i>{% endif %}{{ form_title }}</h1>
         <form method="POST" class="form-tag" enctype="multipart/form-data">
-            {% include "formapp/formfields.html" %}
-            <button type="submit" class="btn btn-primary mt-2">Сохранить</button>
+            {% csrf_token %}
+            {% if form.translation_fields %}
+                {% for field in form.main_fields %}
+                    {% include "formapp/formfield.html" %}
+                {% endfor %}
+                <div class="card mt-4 mb-4 border">
+                    <div class="card-header bg-white p-0">
+                        <button class="btn btn-link w-100 text-start text-decoration-none p-3" type="button" data-bs-toggle="collapse" data-bs-target="#english-fields" aria-expanded="{% if form.has_translation_errors %}true{% else %}false{% endif %}" aria-controls="english-fields">
+                            <i class="fa-solid fa-language me-2" aria-hidden="true"></i>Английская версия
+                        </button>
+                    </div>
+                    <div class="collapse{% if form.has_translation_errors %} show{% endif %}" id="english-fields">
+                        <div class="card-body border-top">
+                            <p class="text-secondary small mb-4">SEO-поля английской главной страницы /en/.</p>
+                            {% for field in form.translation_fields %}
+                                {% include "formapp/formfield.html" %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                {% include "formapp/formfields.html" %}
+            {% endif %}
+            <button type="submit" class="btn btn-primary mt-2">{{ ui.save }}</button>
         </form>
     </div>
 </div>

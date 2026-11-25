@@ -15,9 +15,10 @@ logger = logging.getLogger(__name__)
 
 PROTOCOL_VERSION = '2025-06-18'
 SUPPORTED_PROTOCOL_VERSIONS = {'2024-11-05', '2025-03-26', '2025-06-18'}
-SERVER_INFO = {'name': 'aboard', 'title': 'Aboard Materials MCP', 'version': '1.0.0'}
+SERVER_INFO = {'name': 'aboard', 'title': 'Aboard Materials MCP', 'version': '1.1.0'}
 INSTRUCTIONS = (
     'Работайте с материалами через material_* и с изображениями через image_*. '
+    'Материал имеет независимые русские поля и английские поля с суффиксом _en. Английский URL /en/... публикуется только при is_published_en=true; для публикации нужны title_en и description_en. Не копируйте русский текст в английские поля вместо перевода. material_get ищет по английскому ЧПУ при language=en. '
     'Для НОВОГО изображения строго соблюдайте последовательность: '
     '1) вызовите image_upload_ticket_create с arguments={}; '
     '2) покажите пользователю upload_url как ссылку и попросите открыть её в браузере, войти как владелец тикета, указать заголовок и выбрать файл. '

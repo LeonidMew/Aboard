@@ -2,10 +2,17 @@ import json
 
 from django import template
 from django.core.serializers.json import DjangoJSONEncoder
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 import markdown as md_lib
 
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def language_url(context, name, **kwargs):
+    language = getattr(context.get('request'), 'site_language', 'ru')
+    return reverse(f'en:{name}' if language == 'en' else name, kwargs=kwargs or None)
 
 
 @register.filter

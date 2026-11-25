@@ -15,6 +15,7 @@ from aboard.models import (
     MCPImage,
     MCPUploadTicket,
     build_unique_humanurl,
+    build_unique_humanurl_en,
 )
 
 
@@ -23,7 +24,7 @@ class InputModel(BaseModel):
 
 
 class MaterialListInput(InputModel):
-    query: str = Field(default='', description='Необязательная подстрока для поиска в заголовке и описании; регистр не учитывается.')
+    query: str = Field(default='', description='Необязательная подстрока для поиска в русских и английских заголовках и описаниях; регистр не учитывается.')
     include_deleted: bool = Field(default=False, description='True добавляет в выдачу мягко удалённые материалы. По умолчанию возвращаются только опубликованные.')
     limit: int = Field(default=20, ge=1, le=100, description='Максимальное число материалов в ответе, от 1 до 100.')
     offset: int = Field(default=0, ge=0, description='Сколько записей пропустить для постраничного обхода.')
@@ -31,7 +32,8 @@ class MaterialListInput(InputModel):
 
 class MaterialGetInput(InputModel):
     material_id: int | None = Field(default=None, gt=0, description='Числовой ID материала. Укажите либо его, либо humanurl.')
-    humanurl: str | None = Field(default=None, min_length=1, max_length=255, description='ЧПУ материала без начального и конечного слеша. Укажите либо его, либо material_id.')
+    humanurl: str | None = Field(default=None, min_length=1, max_length=255, description='ЧПУ материала без начального и конечного слеша. Укажите либо его, либо material_id. Поле language выбирает русский или английский ЧПУ.')
+    language: Literal['ru', 'en'] = Field(default='ru', description='Язык ЧПУ при поиске по humanurl: ru — humanurl, en — humanurl_en. Не ограничивает возвращаемые переводы.')
 
     @model_validator(mode='after')
     def exactly_one_identifier(self):
@@ -53,6 +55,17 @@ class MaterialCreateInput(InputModel):
     robots: Literal['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'] | None = Field(default=None, description='Необязательное содержимое meta robots; null или пропуск оставляет поле пустым.')
     og_title: str = Field(default='', max_length=255, description='Необязательный заголовок Open Graph.')
     og_description: str = Field(default='', description='Необязательное описание Open Graph.')
+    is_published_en: bool = Field(default=False, description='Публикует английскую версию по /en/. Для публикации обязательны title_en и description_en; русский текст не используется как перевод.')
+    title_en: str = Field(default='', max_length=255, description='Английский заголовок материала.')
+    humanurl_en: str | None = Field(default=None, max_length=255, description='Английское ЧПУ без слешей. Если пусто, формируется из title_en с устранением дублей среди английских адресов.')
+    description_en: str = Field(default='', max_length=500, description='Английское краткое описание для карточки и метаданных.')
+    text_en: str = Field(default='', description='Английский полный текст в Markdown.')
+    seo_title_en: str = Field(default='', max_length=255, description='Английский SEO title; пустая строка означает использование title_en.')
+    seo_description_en: str = Field(default='', description='Английское SEO description.')
+    seo_keywords_en: str = Field(default='', max_length=255, description='Английские ключевые слова через запятую.')
+    canonical_en: AnyHttpUrl | None = Field(default=None, description='Необязательный абсолютный canonical URL английской версии.')
+    og_title_en: str = Field(default='', max_length=255, description='Английский заголовок Open Graph.')
+    og_description_en: str = Field(default='', description='Английское описание Open Graph.')
 
 
 class MaterialUpdateInput(InputModel):
@@ -69,6 +82,17 @@ class MaterialUpdateInput(InputModel):
     robots: Literal['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'] | None = Field(default=None, description='Новое meta robots. null сбрасывает поле, пропуск сохраняет прежнее значение.')
     og_title: str | None = Field(default=None, max_length=255, description='Новый Open Graph title; пустая строка очищает поле.')
     og_description: str | None = Field(default=None, description='Новое Open Graph description; пустая строка очищает поле.')
+    is_published_en: bool | None = Field(default=None, description='Включает или снимает публикацию английской версии. При включении обязательны title_en и description_en.')
+    title_en: str | None = Field(default=None, max_length=255, description='Новый английский заголовок; пустая строка очищает поле.')
+    humanurl_en: str | None = Field(default=None, max_length=255, description='Новое английское ЧПУ. Пустая строка или null сбрасывает его на автоматический адрес по title_en; пропуск сохраняет адрес.')
+    description_en: str | None = Field(default=None, max_length=500, description='Новое английское краткое описание; пустая строка очищает поле.')
+    text_en: str | None = Field(default=None, description='Новый английский Markdown-текст; пустая строка очищает текст.')
+    seo_title_en: str | None = Field(default=None, max_length=255, description='Новый английский SEO title; пустая строка очищает поле.')
+    seo_description_en: str | None = Field(default=None, description='Новое английское SEO description; пустая строка очищает поле.')
+    seo_keywords_en: str | None = Field(default=None, max_length=255, description='Новые английские SEO keywords; пустая строка очищает поле.')
+    canonical_en: AnyHttpUrl | None = Field(default=None, description='Новый canonical URL английской версии. null сбрасывает поле, пропуск сохраняет значение.')
+    og_title_en: str | None = Field(default=None, max_length=255, description='Новый английский Open Graph title; пустая строка очищает поле.')
+    og_description_en: str | None = Field(default=None, description='Новое английское Open Graph description; пустая строка очищает поле.')
 
 
 class MaterialDeleteInput(InputModel):
@@ -162,12 +186,24 @@ def serialize_item(item, include_text=True):
         'og_title': item.og_title,
         'og_description': item.og_description,
         'og_image_url': item.og_image.url if item.og_image else None,
+        'is_published_en': item.is_published_en,
+        'title_en': item.title_en,
+        'humanurl_en': item.url_slug_en,
+        'description_en': item.description_en,
+        'url_en': item.get_absolute_url_en() if item.is_published_en else None,
+        'seo_title_en': item.seo_title_en,
+        'seo_description_en': item.seo_description_en,
+        'seo_keywords_en': item.seo_keywords_en,
+        'canonical_en': item.canonical_en,
+        'og_title_en': item.og_title_en,
+        'og_description_en': item.og_description_en,
         'is_deleted': item.is_deleted,
         'deleted_at': item.deleted_at.isoformat() if item.deleted_at else None,
         'created_at': item.created_at.isoformat(),
     }
     if include_text:
         result['text'] = item.text
+        result['text_en'] = item.text_en
     return result
 
 
@@ -234,7 +270,7 @@ def get_image(image_id):
 
 @tool(
     'material_list',
-    'Возвращает постраничный список материалов с метаданными и SEO, но без поля text с Markdown. Используйте query для поиска, limit и offset для обхода большой базы. Мягко удалённые записи по умолчанию скрыты; include_deleted=true нужен только для последующего восстановления или административного анализа. Для получения текста и чтения одной известной записи используйте material_get.',
+    'Возвращает постраничный список материалов с русскими и английскими метаданными и SEO, но без полей text и text_en с Markdown. Используйте query для поиска сразу в переводах, limit и offset для обхода большой базы. Мягко удалённые записи по умолчанию скрыты; include_deleted=true нужен только для последующего восстановления или административного анализа. url_en присутствует только у опубликованного английского перевода. Для получения текстов и чтения одной известной записи используйте material_get.',
     MaterialListInput,
 )
 def material_list(data, user):
@@ -242,7 +278,12 @@ def material_list(data, user):
     if not data.include_deleted:
         items = items.filter(is_deleted=False)
     if data.query:
-        items = items.filter(Q(title__icontains=data.query) | Q(description__icontains=data.query))
+        items = items.filter(
+            Q(title__icontains=data.query)
+            | Q(description__icontains=data.query)
+            | Q(title_en__icontains=data.query)
+            | Q(description_en__icontains=data.query)
+        )
     total = items.count()
     selected = list(items[data.offset:data.offset + data.limit])
     return {'items': [serialize_item(item, include_text=False) for item in selected], 'total': total, 'limit': data.limit, 'offset': data.offset}
@@ -250,12 +291,18 @@ def material_list(data, user):
 
 @tool(
     'material_get',
-    'Читает один материал по числовому material_id или по humanurl; нужно передать ровно один из этих идентификаторов. Возвращает текст Markdown, публичный относительный URL, SEO/Open Graph-поля и признак мягкого удаления. Инструмент работает и с удалёнными записями, чтобы администратор мог проверить их перед восстановлением.',
+    'Читает один материал по числовому material_id или по humanurl; нужно передать ровно один из этих идентификаторов. При поиске по ЧПУ language=ru использует humanurl, а language=en — humanurl_en. Возвращает оба Markdown-текста, публичные относительные URL, переводы, SEO/Open Graph-поля и признаки публикации и мягкого удаления. url_en равен null, если английская версия не опубликована. Инструмент работает и с удалёнными записями, чтобы администратор мог проверить их перед восстановлением.',
     MaterialGetInput,
 )
 def material_get(data, user):
     if data.material_id is not None:
         item = get_material(data.material_id)
+    elif data.language == 'en':
+        item = Item.objects.filter(humanurl_en=data.humanurl).first()
+        if item is None:
+            item = next((candidate for candidate in Item.objects.filter(humanurl_en__isnull=True) if candidate.url_slug_en == data.humanurl), None)
+        if item is None:
+            raise ToolError(f'Материал с английским ЧПУ «{data.humanurl}» не найден.')
     else:
         item = Item.objects.filter(humanurl=data.humanurl).first()
         if item is None:
@@ -267,33 +314,47 @@ def material_get(data, user):
 
 @tool(
     'material_create',
-    'Создаёт новый материал. Обязательны title и description; text принимает Markdown. Если humanurl не задан, адрес автоматически строится из заголовка с транслитерацией и устранением дублей. Поддерживаются show_toc и текстовые SEO/Open Graph-поля. Файловые обложки этот инструмент не меняет; изображения для Markdown сначала загружайте через image_upload_ticket_create. Ответ содержит созданную запись, её ID и URL.',
+    'Создаёт новый материал. Обязательны русские title и description; text и text_en принимают Markdown. Если humanurl или humanurl_en не заданы, соответствующий адрес автоматически строится из заголовка с транслитерацией и устранением дублей. Английская версия доступна по /en/ только при is_published_en=true; для неё обязательны title_en и description_en, русские значения не подставляются. Поддерживаются show_toc и SEO/Open Graph-поля обоих языков. Файловые обложки инструмент не меняет; изображения сначала загружайте через image_upload_ticket_create.',
     MaterialCreateInput,
 )
 def material_create(data, user):
-    values = data.model_dump(exclude={'canonical_url'})
+    values = data.model_dump(exclude={'canonical_url', 'canonical_en'})
     values['canonical_url'] = str(data.canonical_url) if data.canonical_url else ''
+    values['canonical_en'] = str(data.canonical_en) if data.canonical_en else ''
+    values['robots'] = data.robots or ''
     if not values.get('humanurl'):
         values['humanurl'] = None
+    if not values.get('humanurl_en'):
+        values['humanurl_en'] = None
     item = Item(**values)
     if item.humanurl:
         item.humanurl = build_unique_humanurl(item.humanurl)
+    if item.humanurl_en:
+        item.humanurl_en = build_unique_humanurl_en(item.humanurl_en)
     save_validated(item)
     return serialize_item(item)
 
 
 @tool(
     'material_update',
-    'Частично обновляет материал по material_id: изменяются только явно переданные поля. Поддерживаются заголовок, описание, Markdown, ЧПУ, оглавление и текстовые SEO/Open Graph-поля; обложки и файлы не изменяются. Пустая строка очищает необязательное текстовое поле. canonical_url и robots сбрасываются через null. После изменения возвращается вся запись; мягкое удаление и восстановление выполняются отдельными инструментами.',
+    'Частично обновляет материал по material_id: изменяются только явно переданные поля. Поддерживаются русские и английские заголовки, описания, Markdown, ЧПУ, оглавление, публикация перевода и SEO/Open Graph-поля; обложки и файлы не изменяются. Пустая строка очищает необязательное текстовое поле. canonical_url, canonical_en и robots сбрасываются через null. is_published_en=false отключает только английский URL и удаляет его из sitemap, не удаляя перевод. После изменения возвращается вся запись; мягкое удаление и восстановление выполняются отдельными инструментами.',
     MaterialUpdateInput,
 )
 def material_update(data, user):
     item = get_material(data.material_id)
-    values = data.model_dump(exclude_unset=True, exclude={'material_id', 'canonical_url'})
+    values = data.model_dump(exclude_unset=True, exclude={'material_id', 'canonical_url', 'canonical_en'})
     if 'canonical_url' in data.model_fields_set:
         values['canonical_url'] = str(data.canonical_url) if data.canonical_url else ''
+    if 'canonical_en' in data.model_fields_set:
+        values['canonical_en'] = str(data.canonical_en) if data.canonical_en else ''
+    if 'robots' in values and values['robots'] is None:
+        values['robots'] = ''
     if 'humanurl' in values and not values['humanurl']:
         values['humanurl'] = None
+    if 'humanurl_en' in values and not values['humanurl_en']:
+        values['humanurl_en'] = None
+    if values.get('humanurl_en'):
+        values['humanurl_en'] = build_unique_humanurl_en(values['humanurl_en'], exclude_pk=item.pk)
     for field, value in values.items():
         setattr(item, field, value)
     save_validated(item)

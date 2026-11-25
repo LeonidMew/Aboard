@@ -53,6 +53,15 @@ a {
     background: var(--brand-soft);
 }
 
+.language-switcher {
+    flex: 0 0 auto;
+}
+
+.language-switcher .btn {
+    min-width: 2.75rem;
+    font-weight: 600;
+}
+
 .content-card,
 .form-card {
     background: var(--surface);
@@ -311,7 +320,18 @@ textarea.form-control {
 
 @media (max-width: 575.98px) {
     .navbar-brand-image {
-        width: 180px;
+        width: 132px;
+    }
+
+    .navbar > .container {
+        padding-right: 0.5rem;
+        padding-left: 0.75rem;
+    }
+
+    .language-switcher .btn {
+        min-width: 2.5rem;
+        padding-right: 0.4rem;
+        padding-left: 0.4rem;
     }
 
     .choice-list {

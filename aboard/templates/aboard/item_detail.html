@@ -9,53 +9,53 @@
 {% block content %}
 <article class="content-card p-3 p-md-4 p-lg-5">
     <header class="mb-4">
-        <p class="page-eyebrow">Материал</p>
-        <h1 class="display-6 fw-bold mb-3">{{ item.title }}</h1>
-        {% if item.description %}<p class="lead text-secondary mb-0">{{ item.description }}</p>{% endif %}
+        <p class="page-eyebrow">{{ ui.material }}</p>
+        <h1 class="display-6 fw-bold mb-3">{{ item.display_title }}</h1>
+        {% if item.display_description %}<p class="lead text-secondary mb-0">{{ item.display_description }}</p>{% endif %}
     </header>
 
     {% if item.is_deleted %}
     <div class="alert alert-danger" role="alert">
-        <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>Материал помечен как удалённый и скрыт от обычных посетителей.
+        <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>{% if request.site_language == 'en' %}This article is marked as deleted and hidden from regular visitors.{% else %}Материал помечен как удалённый и скрыт от обычных посетителей.{% endif %}
     </div>
     {% endif %}
 
     <div class="item-detail">
         {% if item.cover %}
         <div class="item-detail-cover float-lg-end ms-lg-4 mb-3">
-            <img src="{{ item.cover.url }}" alt="{{ item.title }}" class="img-fluid rounded-3 shadow-sm">
+            <img src="{{ item.cover.url }}" alt="{{ item.display_title }}" class="img-fluid rounded-3 shadow-sm">
         </div>
         {% endif %}
-        {% if item.text and item.show_toc %}
+        {% if item.display_text and item.show_toc %}
         <details class="item-toc clearfix">
-            <summary><i class="fa-solid fa-list-ul me-2" aria-hidden="true"></i>Оглавление</summary>
-            {% markdown_toc item.text %}
+            <summary><i class="fa-solid fa-list-ul me-2" aria-hidden="true"></i>{{ ui.toc }}</summary>
+            {% markdown_toc item.display_text %}
         </details>
         {% endif %}
-        {% if item.text %}
-        <div class="item-detail-text">{{ item.text|render_markdown }}</div>
+        {% if item.display_text %}
+        <div class="item-detail-text">{{ item.display_text|render_markdown }}</div>
         {% endif %}
     </div>
 
     <p class="text-secondary small mt-4 mb-3 clearfix"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{ item.created_at|date:"d.m.Y H:i" }}</p>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'item_list' %}" class="btn btn-outline-primary"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Назад</a>
+        <a href="{% language_url 'item_list' %}" class="btn btn-outline-primary"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>{{ ui.back }}</a>
         {% if user.is_superuser %}
-        <a href="{% url 'item_edit' item.pk %}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>Редактировать</a>
-        <a href="{% url 'item_download_text' item.pk %}" class="btn btn-outline-secondary"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>Скачать .md</a>
+        <a href="{% language_url 'item_edit' pk=item.pk %}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>{{ ui.edit }}</a>
+        <a href="{% language_url 'item_download_text' pk=item.pk %}" class="btn btn-outline-secondary"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>{{ ui.download }}</a>
         {% if not item.is_deleted %}
-        <a href="{% url 'item_delete' item.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>Удалить</a>
+        <a href="{% language_url 'item_delete' pk=item.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>{{ ui.delete }}</a>
         {% else %}
-        <form method="POST" action="{% url 'item_restore' item.pk %}">
+        <form method="POST" action="{% language_url 'item_restore' pk=item.pk %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline-success"><i class="fa-solid fa-rotate-left me-2" aria-hidden="true"></i>Восстановить</button>
+            <button type="submit" class="btn btn-outline-success"><i class="fa-solid fa-rotate-left me-2" aria-hidden="true"></i>{{ ui.restore }}</button>
         </form>
         {% endif %}
         {% endif %}
     </div>
 
     <section class="comments-section mt-5 pt-4 border-top">
-        <h2 class="h4 mb-4"><i class="fa-solid fa-comments me-2" aria-hidden="true"></i>Комментарии</h2>
+        <h2 class="h4 mb-4"><i class="fa-solid fa-comments me-2" aria-hidden="true"></i>{{ ui.comments }}</h2>
         {% for comment in comments %}
         <div class="card comment border-0 bg-light mb-3">
             <div class="card-body">
@@ -67,20 +67,20 @@
             </div>
         </div>
         {% empty %}
-        <p class="text-secondary">Пока нет комментариев.</p>
+        <p class="text-secondary">{{ ui.no_comments }}</p>
         {% endfor %}
 
         <div class="card mt-4 border">
             <div class="card-header bg-white p-0">
                 <button class="btn btn-link w-100 text-start text-decoration-none p-3" type="button" data-bs-toggle="collapse" data-bs-target="#comment-form" aria-expanded="{% if comment_form.errors %}true{% else %}false{% endif %}" aria-controls="comment-form">
-                    <i class="fa-solid fa-pen me-2" aria-hidden="true"></i>Добавить комментарий
+                    <i class="fa-solid fa-pen me-2" aria-hidden="true"></i>{{ ui.add_comment }}
                 </button>
             </div>
             <div class="collapse{% if comment_form.errors %} show{% endif %}" id="comment-form">
                 <div class="card-body border-top">
                     <form method="POST" class="form-tag">
                         {% include "formapp/formfields.html" with form=comment_form %}
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Отправить</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>{{ ui.send }}</button>
                     </form>
                 </div>
             </div>
@@ -161,7 +161,7 @@ $(function() {
 });
 {% if request.GET.submitted %}
 $(function() {
-    showInfoPopup('Комментарий добавлен и ожидает модерации.');
+    showInfoPopup({{ ui.comment_pending|json_ld }});
 });
 {% endif %}
 </script>

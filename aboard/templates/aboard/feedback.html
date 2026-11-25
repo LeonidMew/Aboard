@@ -1,18 +1,19 @@
 {% extends "formapp/base.html" %}
+{% load formapp_extras %}
 
 {% block contentForm %}
 <div class="form-card">
     <div class="card-body p-4 p-md-5">
-        <p class="page-eyebrow">Контакты</p>
-        <h1 class="h3 mb-4"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Обратная связь</h1>
+        <p class="page-eyebrow">{{ ui.contacts }}</p>
+        <h1 class="h3 mb-4"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>{{ ui.feedback }}</h1>
         {% if mail_error %}
         <div class="alert alert-danger" role="alert">
-            Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз позже или напишите напрямую на {{ moderator_email }}.
+            {% if request.site_language == 'en' %}The message was not sent because the mail server is unavailable. Please try again later or email {{ moderator_email }} directly.{% else %}Сообщение не отправлено: почтовый сервер недоступен. Попробуйте ещё раз позже или напишите напрямую на {{ moderator_email }}.{% endif %}
         </div>
         {% endif %}
         <form method="POST" class="form-tag">
             {% include "formapp/formfields.html" %}
-            <button type="submit" class="btn btn-primary mt-2"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Отправить</button>
+            <button type="submit" class="btn btn-primary mt-2"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>{{ ui.send }}</button>
         </form>
     </div>
 </div>
@@ -22,7 +23,7 @@
 <script nonce="{{ request.csp_nonce }}">
 {% if request.GET.submitted %}
 $(function() {
-    showInfoPopup('Сообщение отправлено. Спасибо за обратную связь!');
+    showInfoPopup({% if request.site_language == 'en' %}'Your message has been sent. Thank you for getting in touch!'{% else %}'Сообщение отправлено. Спасибо за обратную связь!'{% endif %});
 });
 {% endif %}
 </script>

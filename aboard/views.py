@@ -5,33 +5,66 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from django.contrib import messages
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 import logging
 from account.models import MCPAPIKey
 from account.views import check_admin_access
-from .models import Item, Comment, HomePageSEO, MCPUploadTicket, build_unique_humanurl
+from .models import Item, Comment, HomePageSEO, MCPUploadTicket, build_unique_humanurl, build_unique_humanurl_en
 from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm, MCPImageUploadForm
 from mcp_server.images import ImageUploadError, upload_ticket_image
 
 logger = logging.getLogger(__name__)
 
 
-def homepage_seo_context(request, seo_settings):
-    if seo_settings is None:
-        return {}
+def hreflang_links(request, ru_path, en_path=None):
+    links = [{'language': 'ru', 'url': request.build_absolute_uri(ru_path)}]
+    if en_path:
+        links.append({'language': 'en', 'url': request.build_absolute_uri(en_path)})
+    links.append({'language': 'x-default', 'url': request.build_absolute_uri(ru_path)})
+    return links
 
-    site_url = request.build_absolute_uri('/')
-    title = seo_settings.seo_title or 'LeonidMew'
-    description = seo_settings.seo_description
-    og_image = request.build_absolute_uri(seo_settings.og_image.url) if seo_settings.og_image else ''
-    page_url = seo_settings.canonical_url or request.build_absolute_uri(request.path)
+
+def localize_item(item, language):
+    english = language == 'en'
+    item.display_title = item.title_en if english else item.title
+    item.display_description = item.description_en if english else item.description
+    item.display_text = item.text_en if english else item.text
+    item.display_url = item.get_absolute_url_en() if english else item.get_absolute_url()
+    return item
+
+
+def set_item_language_urls(request, item):
+    has_english = item.is_published_en and not item.is_deleted
+    en_path = item.get_absolute_url_en() if has_english else reverse('en:item_list')
+    request.language_urls = {'ru': item.get_absolute_url(), 'en': en_path}
+    request.english_suggestion_url = en_path
+    return has_english
+
+
+def homepage_seo_context(request, seo_settings):
+    language = request.site_language
+    english = language == 'en'
+    home_path = reverse('en:item_list' if english else 'item_list')
+    ru_path = reverse('item_list')
+    en_path = reverse('en:item_list')
+    site_url = request.build_absolute_uri(home_path)
+    title = (seo_settings.seo_title_en if english else seo_settings.seo_title) if seo_settings else ''
+    description = (seo_settings.seo_description_en if english else seo_settings.seo_description) if seo_settings else ''
+    keywords = (seo_settings.seo_keywords_en if english else seo_settings.seo_keywords) if seo_settings else ''
+    og_title = (seo_settings.og_title_en if english else seo_settings.og_title) if seo_settings else ''
+    og_description = (seo_settings.og_description_en if english else seo_settings.og_description) if seo_settings else ''
+    canonical = (seo_settings.canonical_en if english else seo_settings.canonical_url) if seo_settings else ''
+    og_image = request.build_absolute_uri(seo_settings.og_image.url) if seo_settings and seo_settings.og_image else ''
+    page_url = canonical or request.build_absolute_uri(request.path)
+    display_title = title or 'LeonidMew'
     structured_data = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        'name': title,
+        'name': display_title,
         'url': page_url,
-        'inLanguage': 'ru-RU',
+        'inLanguage': language,
         'isPartOf': {
             '@type': 'WebSite',
             'name': 'LeonidMew',
@@ -44,27 +77,38 @@ def homepage_seo_context(request, seo_settings):
         structured_data['image'] = [og_image]
 
     return {
-        'title': seo_settings.seo_title,
+        'title': title,
         'description': description,
-        'keywords': seo_settings.seo_keywords,
-        'robots': seo_settings.robots,
-        'canonical_url': seo_settings.canonical_url,
-        'og_title': seo_settings.og_title or title,
-        'og_description': seo_settings.og_description or description,
+        'keywords': keywords,
+        'robots': seo_settings.robots if seo_settings else '',
+        'canonical_url': page_url,
+        'hreflang': hreflang_links(request, ru_path, en_path),
+        'og_title': og_title or display_title,
+        'og_description': og_description or description,
         'og_image': og_image,
-        'og_image_alt': seo_settings.og_title or title,
+        'og_image_alt': og_title or display_title,
         'og_type': 'website',
+        'og_locale': 'en_US' if english else 'ru_RU',
+        'og_locale_alternate': 'ru_RU' if english else 'en_US',
         'twitter_card': 'summary_large_image' if og_image else 'summary',
         'structured_data': structured_data,
     }
 
 
 def item_list(request):
+    language = request.site_language
     items = Item.objects.all()
+    if language == 'en':
+        items = items.filter(is_published_en=True)
     if not request.user.is_authenticated:
         items = items.filter(is_deleted=False)
+    items = [localize_item(item, language) for item in items]
     seo_settings = HomePageSEO.objects.first()
-    context = {'items': items, 'seo': homepage_seo_context(request, seo_settings)}
+    context = {
+        'items': items,
+        'page_title': 'Publications' if language == 'en' else 'Публикации',
+        'seo': homepage_seo_context(request, seo_settings),
+    }
     return render(request, 'aboard/item_list.html', context)
 
 
@@ -133,7 +177,7 @@ def homepage_seo_edit(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'SEO главной страницы сохранено.')
-            return redirect('item_list')
+            return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = HomePageSEOForm(instance=seo_settings)
     context = {
@@ -154,7 +198,7 @@ def item_create(request):
             if md_file:
                 item.text = md_file.read().decode('utf-8')
             item.save()
-            return redirect('item_list')
+            return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm()
     context = {'form': form, 'form_title': 'Добавить элемент', 'page_title': 'Добавить элемент'}
@@ -166,17 +210,21 @@ def item_edit(request, pk):
     item = get_object_or_404(Item, pk=pk)
     original_humanurl = item.humanurl
     original_title = item.title
+    original_humanurl_en = item.humanurl_en
+    original_title_en = item.title_en
     if request.method == 'POST':
         form = ItemForm(request.POST, request.FILES, instance=item)
         if form.is_valid():
             item = form.save(commit=False)
             if not original_humanurl and not item.humanurl:
                 item.humanurl = build_unique_humanurl(original_title, exclude_pk=item.pk)
+            if not original_humanurl_en and not item.humanurl_en and original_title_en:
+                item.humanurl_en = build_unique_humanurl_en(original_title_en, exclude_pk=item.pk)
             md_file = form.cleaned_data.get('md_file')
             if md_file:
                 item.text = md_file.read().decode('utf-8')
             item.save()
-            return redirect('item_list')
+            return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm(instance=item)
     context = {'form': form, 'form_title': f'Редактирование: {item.title}', 'page_title': 'Редактирование'}
@@ -186,13 +234,14 @@ def item_edit(request, pk):
 @check_admin_access
 def item_delete(request, pk):
     item = get_object_or_404(Item, pk=pk)
+    localize_item(item, request.site_language)
     if request.method == 'POST':
         if not item.is_deleted:
             item.is_deleted = True
             item.deleted_at = timezone.now()
             item.save(update_fields=['is_deleted', 'deleted_at'])
         messages.success(request, f'Материал «{item.title}» помечен как удалённый.')
-        return redirect('item_list')
+        return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     context = {
         'item': item,
         'page': {'title': f'Удаление: {item.title}'},
@@ -209,14 +258,15 @@ def item_restore(request, pk):
         item.deleted_at = None
         item.save(update_fields=['is_deleted', 'deleted_at'])
     messages.success(request, f'Материал «{item.title}» восстановлен.')
-    return redirect('item_list')
+    return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
 
 
 @check_admin_access
 def item_download_text(request, pk):
     item = get_object_or_404(Item, pk=pk)
-    filename = f"{item.pk}_{item.title}.md"
-    response = HttpResponse(item.text, content_type='text/markdown')
+    english = request.site_language == 'en'
+    filename = f"{item.pk}_{item.title_en if english else item.title}.md"
+    response = HttpResponse(item.text_en if english else item.text, content_type='text/markdown')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
 
@@ -225,28 +275,48 @@ def item_detail_legacy(request, pk):
     item = get_object_or_404(Item, pk=pk)
     if item.is_deleted and not request.user.is_authenticated:
         raise Http404('Материал удалён.')
+    if request.site_language == 'en':
+        if not item.is_published_en:
+            raise Http404('Английская версия не опубликована.')
+        return redirect(item.get_absolute_url_en(), permanent=True)
     return redirect(item, permanent=True)
 
 
 def item_detail(request, humanurl):
-    item = Item.objects.filter(humanurl=humanurl).first()
-    if item is None:
-        item = next(
-            (candidate for candidate in Item.objects.filter(humanurl__isnull=True) if candidate.url_slug == humanurl),
-            None,
-        )
+    language = request.site_language
+    english = language == 'en'
+    if english:
+        item = Item.objects.filter(humanurl_en=humanurl, is_published_en=True).first()
+        if item is None:
+            item = next(
+                (
+                    candidate
+                    for candidate in Item.objects.filter(humanurl_en__isnull=True, is_published_en=True)
+                    if candidate.url_slug_en == humanurl
+                ),
+                None,
+            )
+    else:
+        item = Item.objects.filter(humanurl=humanurl).first()
+        if item is None:
+            item = next(
+                (candidate for candidate in Item.objects.filter(humanurl__isnull=True) if candidate.url_slug == humanurl),
+                None,
+            )
     if item is None:
         raise Http404('Материал не найден.')
     if item.is_deleted and not request.user.is_authenticated:
         raise Http404('Материал удалён.')
+    localize_item(item, language)
+    has_english = set_item_language_urls(request, item)
     comments = item.comments.filter(is_approved=True)
     if request.method == 'POST':
-        comment_form = CommentForm(request.POST)
+        comment_form = CommentForm(request.POST, language=language)
         if comment_form.is_valid():
             comment = comment_form.save(commit=False)
             comment.item = item
             if not comment.author_name:
-                comment.author_name = 'Аноним'
+                comment.author_name = 'Anonymous' if english else 'Аноним'
             comment.save()
             site_url = request.build_absolute_uri('/')[:-1]
             moderation_url = request.build_absolute_uri('/aboard/moderation/')
@@ -267,21 +337,34 @@ def item_detail(request, humanurl):
             )
             email_msg.attach_alternative(html_message, 'text/html')
             email_msg.send(fail_silently=True)
-            comment_form = CommentForm()
+            comment_form = CommentForm(language=language)
             return redirect(f'{request.path}?submitted=1')
     else:
-        comment_form = CommentForm()
-    site_url = request.build_absolute_uri('/')
-    page_url = item.canonical_url or request.build_absolute_uri(request.path)
+        comment_form = CommentForm(language=language)
+    home_path = reverse('en:item_list' if english else 'item_list')
+    site_url = request.build_absolute_uri(home_path)
+    if english:
+        canonical = item.canonical_en
+        seo_title = item.seo_title_en
+        seo_description = item.seo_description_en
+        seo_keywords = item.seo_keywords_en
+        og_title = item.og_title_en or item.title_en
+        og_description = item.og_description_en or item.description_en
+    else:
+        canonical = item.canonical_url
+        seo_title = item.seo_title
+        seo_description = item.seo_description
+        seo_keywords = item.seo_keywords
+        og_title = item.og_title or item.title
+        og_description = item.og_description or item.description
+    page_url = canonical or request.build_absolute_uri(request.path)
     og_image = request.build_absolute_uri(item.og_image.url) if item.og_image else (request.build_absolute_uri(item.cover.url) if item.cover else '')
-    og_title = item.og_title or item.title
-    og_description = item.og_description or item.description
     article_data = {
         '@type': 'Article',
-        'headline': item.seo_title or item.title,
-        'description': item.seo_description or item.description,
+        'headline': seo_title or item.display_title,
+        'description': seo_description or item.display_description,
         'datePublished': item.created_at.isoformat(),
-        'inLanguage': 'ru-RU',
+        'inLanguage': language,
         'mainEntityOfPage': {
             '@type': 'WebPage',
             '@id': page_url,
@@ -302,8 +385,8 @@ def item_detail(request, humanurl):
     }
     if og_image:
         article_data['image'] = [og_image]
-    if item.seo_keywords:
-        article_data['keywords'] = item.seo_keywords
+    if seo_keywords:
+        article_data['keywords'] = seo_keywords
 
     structured_data = {
         '@context': 'https://schema.org',
@@ -315,13 +398,13 @@ def item_detail(request, humanurl):
                     {
                         '@type': 'ListItem',
                         'position': 1,
-                        'name': 'Главная',
+                        'name': 'Home' if english else 'Главная',
                         'item': site_url,
                     },
                     {
                         '@type': 'ListItem',
                         'position': 2,
-                        'name': item.title,
+                        'name': item.display_title,
                         'item': page_url,
                     },
                 ],
@@ -332,18 +415,21 @@ def item_detail(request, humanurl):
         'item': item,
         'comments': comments,
         'comment_form': comment_form,
-        'page': {'title': item.title},
+        'page': {'title': item.display_title},
         'seo': {
-            'title': item.seo_title,
-            'description': item.seo_description,
-            'keywords': item.seo_keywords,
+            'title': seo_title,
+            'description': seo_description or item.display_description,
+            'keywords': seo_keywords,
             'robots': item.robots,
-            'canonical_url': item.canonical_url,
+            'canonical_url': page_url,
+            'hreflang': hreflang_links(request, item.get_absolute_url(), item.get_absolute_url_en() if has_english else None),
             'og_title': og_title,
             'og_description': og_description,
             'og_image': og_image,
             'og_image_alt': og_title,
             'og_type': 'article',
+            'og_locale': 'en_US' if english else 'ru_RU',
+            'og_locale_alternate': ('ru_RU' if english else 'en_US') if has_english else '',
             'og_published_time': item.created_at.isoformat(),
             'twitter_card': 'summary_large_image' if og_image else 'summary',
             'structured_data': structured_data,
@@ -382,14 +468,19 @@ def comment_moderation(request):
         elif action == 'delete':
             comment.delete()
             messages.success(request, 'Комментарий удалён.')
-        return redirect('comment_moderation')
+        return redirect('en:comment_moderation' if request.site_language == 'en' else 'comment_moderation')
+    for comment in pending_comments:
+        language = 'en' if request.site_language == 'en' and comment.item.is_published_en else 'ru'
+        localize_item(comment.item, language)
     context = {'pending_comments': pending_comments}
     return render(request, 'aboard/comment_moderation.html', context)
 
 
 def feedback(request):
+    language = request.site_language
+    english = language == 'en'
     if request.method == 'POST':
-        form = FeedbackForm(request.POST)
+        form = FeedbackForm(request.POST, language=language)
         if form.is_valid():
             name = form.cleaned_data['name']
             email = form.cleaned_data['email']
@@ -415,14 +506,18 @@ def feedback(request):
                 logger.exception('Не удалось отправить письмо обратной связи')
                 context = {
                     'form': form,
-                    'form_title': 'Обратная связь',
-                    'page_title': 'Обратная связь',
+                    'form_title': 'Contact' if english else 'Обратная связь',
+                    'page_title': 'Contact' if english else 'Обратная связь',
                     'mail_error': True,
                     'moderator_email': settings.MODERATOR_EMAIL,
                 }
                 return render(request, 'aboard/feedback.html', context)
             return redirect(f'{request.path}?submitted=1')
     else:
-        form = FeedbackForm()
-    context = {'form': form, 'form_title': 'Обратная связь', 'page_title': 'Обратная связь'}
+        form = FeedbackForm(language=language)
+    context = {
+        'form': form,
+        'form_title': 'Contact' if english else 'Обратная связь',
+        'page_title': 'Contact' if english else 'Обратная связь',
+    }
     return render(request, 'aboard/feedback.html', context)

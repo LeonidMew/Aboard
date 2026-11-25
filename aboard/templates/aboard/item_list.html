@@ -1,5 +1,5 @@
 {% extends "formapp/base.html" %}
-{% load static %}
+{% load static formapp_extras %}
 
 {% block contentHead %}
 <link rel="stylesheet" href="{% static 'aboard/css/items.css' %}">
@@ -8,14 +8,14 @@
 {% block content %}
 <div class="page-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
     <div>
-        <p class="page-eyebrow">Публикации</p>
+        <p class="page-eyebrow">{{ ui.publications }}</p>
         <h1 class="h2">{% if page_icon %}<i class="{{ page_icon }} me-2" aria-hidden="true"></i>{% endif %}{{ page_title }}</h1>
     </div>
     {% if user.is_superuser %}
     <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'homepage_seo_edit' %}" class="btn btn-outline-primary"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>SEO главной</a>
-        <a href="{% url 'mcp_api_key_manage' %}" class="btn btn-outline-primary"><i class="fa-solid fa-key me-2" aria-hidden="true"></i>MCP API</a>
-        <a href="{% url 'item_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Добавить</a>
+        <a href="{% language_url 'homepage_seo_edit' %}" class="btn btn-outline-primary"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>{{ ui.home_seo }}</a>
+        <a href="{% language_url 'mcp_api_key_manage' %}" class="btn btn-outline-primary"><i class="fa-solid fa-key me-2" aria-hidden="true"></i>MCP API</a>
+        <a href="{% language_url 'item_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>{{ ui.add }}</a>
     </div>
     {% endif %}
 </div>
@@ -24,35 +24,35 @@
     {% for item in items %}
     <div class="col">
         <article class="card item-card h-100 border-0 shadow-sm">
-            <a href="{% url 'item_detail' humanurl=item.url_slug %}" class="item-card-full-link" aria-label="{{ item.title }}"></a>
+            <a href="{{ item.display_url }}" class="item-card-full-link" aria-label="{{ item.display_title }}"></a>
             <div class="item-card-cover">
                 {% if item.cover %}
-                <img src="{{ item.cover.url }}" alt="{{ item.title }}" class="card-img-top">
+                <img src="{{ item.cover.url }}" alt="{{ item.display_title }}" class="card-img-top">
                 {% else %}
                 <div class="item-card-placeholder"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
                 {% endif %}
-                {% if item.is_deleted %}<span class="badge text-bg-danger position-absolute top-0 start-0 m-3">Удалено</span>{% endif %}
+                {% if item.is_deleted %}<span class="badge text-bg-danger position-absolute top-0 start-0 m-3">{{ ui.deleted }}</span>{% endif %}
                 <div class="item-card-overlay">
-                    <h2 class="h5 mb-1">{{ item.title }}</h2>
+                    <h2 class="h5 mb-1">{{ item.display_title }}</h2>
                     <span class="item-card-date">{{ item.created_at|date:"d.m.Y H:i" }}</span>
                 </div>
             </div>
             <div class="card-body d-flex flex-column">
-                <p class="card-text item-card-description">{{ item.description }}</p>
+                <p class="card-text item-card-description">{{ item.display_description }}</p>
                 {% if user.is_superuser %}
                 <div class="item-card-actions mt-auto pt-3 d-flex justify-content-end gap-2">
-                    <a href="{% url 'item_edit' item.pk %}" class="btn btn-sm btn-outline-primary" title="Редактировать">
-                        <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Изменить
+                    <a href="{% language_url 'item_edit' pk=item.pk %}" class="btn btn-sm btn-outline-primary" title="{{ ui.edit }}">
+                        <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>{{ ui.edit }}
                     </a>
                     {% if not item.is_deleted %}
-                    <a href="{% url 'item_delete' item.pk %}" class="btn btn-sm btn-outline-danger" title="Пометить удалённым">
-                        <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Удалить
+                    <a href="{% language_url 'item_delete' pk=item.pk %}" class="btn btn-sm btn-outline-danger" title="{{ ui.delete }}">
+                        <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>{{ ui.delete }}
                     </a>
                     {% else %}
-                    <form method="POST" action="{% url 'item_restore' item.pk %}">
+                    <form method="POST" action="{% language_url 'item_restore' pk=item.pk %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-success" title="Восстановить материал">
-                            <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Восстановить
+                        <button type="submit" class="btn btn-sm btn-outline-success" title="{{ ui.restore }}">
+                            <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>{{ ui.restore }}
                         </button>
                     </form>
                     {% endif %}
@@ -63,7 +63,7 @@
     </div>
     {% empty %}
     <div class="col-12">
-        <div class="alert alert-light border text-center py-5 mb-0">Публикаций пока нет.</div>
+        <div class="alert alert-light border text-center py-5 mb-0">{{ ui.no_publications }}</div>
     </div>
     {% endfor %}
 </div>

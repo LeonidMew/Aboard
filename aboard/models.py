@@ -3,6 +3,7 @@ import hashlib
 import uuid
 from datetime import timedelta
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -30,7 +31,7 @@ TRANSLITERATION_MAP = str.maketrans({
     'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch',
     'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
 })
-RESERVED_HUMANURLS = {'aboard', 'add', 'feedback', 'moderation', 'seo'}
+RESERVED_HUMANURLS = {'aboard', 'add', 'en', 'feedback', 'moderation', 'seo'}
 
 
 def transliterate_to_humanurl(value):
@@ -47,6 +48,22 @@ def build_unique_humanurl(value, exclude_pk=None):
     base = transliterate_to_humanurl(value)
     items = Item.objects.exclude(pk=exclude_pk).only('humanurl', 'title')
     existing = {item.url_slug for item in items}
+    if base not in existing:
+        return base
+
+    number = 2
+    while True:
+        suffix = f'-{number}'
+        humanurl = f'{base[:255 - len(suffix)].rstrip("-")}{suffix}'
+        if humanurl not in existing:
+            return humanurl
+        number += 1
+
+
+def build_unique_humanurl_en(value, exclude_pk=None):
+    base = transliterate_to_humanurl(value)
+    items = Item.objects.exclude(pk=exclude_pk).only('humanurl_en', 'title_en')
+    existing = {item.url_slug_en for item in items if item.humanurl_en or item.title_en}
     if base not in existing:
         return base
 
@@ -81,6 +98,24 @@ class Item(models.Model):
     og_title = models.CharField("Open Graph title", max_length=255, blank=True)
     og_description = models.TextField("Open Graph description", blank=True)
     og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text="Рекомендуемый размер: 1200 × 630 пикселей.")
+    is_published_en = models.BooleanField("Английская версия опубликована", default=False, db_index=True)
+    title_en = models.CharField("Заголовок (EN)", max_length=255, blank=True)
+    humanurl_en = models.SlugField(
+        "ЧПУ английской версии",
+        max_length=255,
+        blank=True,
+        null=True,
+        unique=True,
+        help_text="Оставьте пустым, чтобы использовать английский заголовок.",
+    )
+    description_en = models.CharField("Описание (EN)", max_length=500, blank=True)
+    text_en = models.TextField("Текст (EN)", blank=True)
+    seo_title_en = models.CharField("SEO title (EN)", max_length=255, blank=True)
+    seo_description_en = models.TextField("SEO description (EN)", blank=True)
+    seo_keywords_en = models.CharField("SEO keywords (EN)", max_length=255, blank=True)
+    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text="Полный предпочтительный адрес английской страницы, включая https://.")
+    og_title_en = models.CharField("Open Graph title (EN)", max_length=255, blank=True)
+    og_description_en = models.TextField("Open Graph description (EN)", blank=True)
     is_deleted = models.BooleanField("Удалён", default=False, db_index=True)
     deleted_at = models.DateTimeField("Дата удаления", blank=True, null=True)
     created_at = models.DateTimeField("Дата", default=timezone.now)
@@ -94,16 +129,45 @@ class Item(models.Model):
     def url_slug(self):
         return self.humanurl or transliterate_to_humanurl(self.title)
 
+    @property
+    def url_slug_en(self):
+        if self.humanurl_en:
+            return self.humanurl_en
+        return transliterate_to_humanurl(self.title_en) if self.title_en else None
+
     def get_absolute_url(self):
         return reverse('item_detail', kwargs={'humanurl': self.url_slug})
+
+    def get_absolute_url_en(self):
+        return reverse('en:item_detail', kwargs={'humanurl': self.url_slug_en})
+
+    def clean(self):
+        super().clean()
+        if self.is_published_en:
+            errors = {}
+            if not self.title_en.strip():
+                errors['title_en'] = 'Укажите английский заголовок для публикации перевода.'
+            if not self.description_en.strip():
+                errors['description_en'] = 'Укажите английское описание для публикации перевода.'
+            if errors:
+                raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
         if self._state.adding:
             self.humanurl = build_unique_humanurl(self.humanurl or self.title, exclude_pk=self.pk)
-        elif self.humanurl:
-            self.humanurl = transliterate_to_humanurl(self.humanurl)
+            if self.title_en or self.humanurl_en:
+                self.humanurl_en = build_unique_humanurl_en(self.humanurl_en or self.title_en, exclude_pk=self.pk)
+            else:
+                self.humanurl_en = None
         else:
-            self.humanurl = None
+            if self.humanurl:
+                self.humanurl = transliterate_to_humanurl(self.humanurl)
+            else:
+                self.humanurl = None
+            if self.humanurl_en:
+                self.humanurl_en = transliterate_to_humanurl(self.humanurl_en)
+            else:
+                self.humanurl_en = None
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -119,6 +183,12 @@ class HomePageSEO(models.Model):
     og_title = models.CharField("Open Graph title", max_length=255, blank=True)
     og_description = models.TextField("Open Graph description", blank=True)
     og_image = models.ImageField("Open Graph image", upload_to=item_cover_upload, blank=True, null=True, help_text="Рекомендуемый размер: 1200 × 630 пикселей.")
+    seo_title_en = models.CharField("SEO title (EN)", max_length=255, blank=True)
+    seo_description_en = models.TextField("SEO description (EN)", blank=True)
+    seo_keywords_en = models.CharField("SEO keywords (EN)", max_length=255, blank=True)
+    canonical_en = models.URLField("Canonical URL (EN)", blank=True, help_text="Полный предпочтительный адрес английской главной страницы, включая https://.")
+    og_title_en = models.CharField("Open Graph title (EN)", max_length=255, blank=True)
+    og_description_en = models.TextField("Open Graph description (EN)", blank=True)
 
     class Meta:
         verbose_name = 'SEO главной страницы'

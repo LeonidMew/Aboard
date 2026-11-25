@@ -8,6 +8,8 @@ def robots_txt(request):
         'Disallow: /account/',
         'Disallow: /feedback/',
         'Disallow: /aboard/feedback/',
+        'Disallow: /en/feedback/',
+        'Disallow: /en/aboard/feedback/',
         '',
         f'Sitemap: {request.build_absolute_uri(reverse("sitemap"))}',
         '',
