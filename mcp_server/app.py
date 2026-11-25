@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 
 from account.models import MCPAPIKey
-from .tools import TOOLS, ToolError, call_tool, tool_definitions
+from .tools import SEO_GUIDANCE, TOOLS, ToolError, call_tool, tool_definitions
 
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,8 @@ SERVER_INFO = {'name': 'aboard', 'title': 'Aboard Materials MCP', 'version': '1.
 INSTRUCTIONS = (
     'Работайте с материалами через material_* и с изображениями через image_*. '
     'Материал имеет независимые русские поля и английские поля с суффиксом _en. Английский URL /en/... публикуется только при is_published_en=true; для публикации нужны title_en и description_en. Не копируйте русский текст в английские поля вместо перевода. material_get ищет по английскому ЧПУ при language=en. '
-    'Для НОВОГО изображения строго соблюдайте последовательность: '
+    + SEO_GUIDANCE
+    + 'Для НОВОГО изображения строго соблюдайте последовательность: '
     '1) вызовите image_upload_ticket_create с arguments={}; '
     '2) покажите пользователю upload_url как ссылку и попросите открыть её в браузере, войти как владелец тикета, указать заголовок и выбрать файл. '
     'upload_url относительный: добавьте схему и хост MCP endpoint. Не отправляйте файл, заголовок, multipart или байты через JSON-RPC и не делайте PUT/POST на upload_url от имени ИИ. '
@@ -29,6 +30,7 @@ INSTRUCTIONS = (
     'Если status=expired — создайте новый тикет шагом 1. '
     'Если status=used — возьмите числовой image_id и вызовите image_get. '
     '4) Вставляйте в material_create или material_update готовое поле markdown из image_get. '
+    'Чтобы назначить изображение обложкой существующего материала, вызовите material_update с material_id и cover_image_id равным числовому image_id; null убирает обложку. Русский и английский alt-тексты обложки задаются полями cover_alt и cover_alt_en. '
     'Для поиска уже существующих изображений используйте image_list; редактирование — image_update; удаление — image_delete только после подтверждения пользователя. '
     'Не путайте UUID ticket_id и числовой image_id. Все материалы и изображения общие для администраторов; тикеты доступны только их владельцу. '
     'Удаление материала обратимое, удаление изображения — нет.'

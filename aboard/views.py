@@ -27,11 +27,17 @@ def hreflang_links(request, ru_path, en_path=None):
     return links
 
 
+def localize_cover_alt(item, language):
+    english = language == 'en'
+    item.display_cover_alt = (item.cover_alt_en if english else item.cover_alt) or (item.title_en if english else item.title)
+
+
 def localize_item(item, language):
     english = language == 'en'
     item.display_title = item.title_en if english else item.title
     item.display_description = item.description_en if english else item.description
     item.display_text = item.text_en if english else item.text
+    localize_cover_alt(item, language)
     item.display_url = item.get_absolute_url_en() if english else item.get_absolute_url()
     return item
 
@@ -202,6 +208,7 @@ def item_create(request):
             return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm()
+    localize_cover_alt(form.instance, request.site_language)
     context = {'form': form, 'form_title': _('Добавить элемент'), 'page_title': _('Добавить элемент')}
     return render(request, 'aboard/item_form.html', context)
 
@@ -228,6 +235,7 @@ def item_edit(request, pk):
             return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
     else:
         form = ItemForm(instance=item)
+    localize_cover_alt(form.instance, request.site_language)
     context = {
         'form': form,
         'form_title': _('Редактирование: %(title)s') % {'title': item.title},
@@ -368,6 +376,7 @@ def item_detail(request, humanurl):
         og_description = item.og_description or item.description
     page_url = canonical or request.build_absolute_uri(request.path)
     og_image = request.build_absolute_uri(item.og_image.url) if item.og_image else (request.build_absolute_uri(item.cover.url) if item.cover else '')
+    og_image_alt = og_title if item.og_image else item.display_cover_alt
     article_data = {
         '@type': 'Article',
         'headline': seo_title or item.display_title,
@@ -435,7 +444,7 @@ def item_detail(request, humanurl):
             'og_title': og_title,
             'og_description': og_description,
             'og_image': og_image,
-            'og_image_alt': og_title,
+            'og_image_alt': og_image_alt,
             'og_type': 'article',
             'og_locale': 'en_US' if english else 'ru_RU',
             'og_locale_alternate': ('ru_RU' if english else 'en_US') if has_english else '',

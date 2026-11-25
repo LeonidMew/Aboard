@@ -22,7 +22,7 @@
     <div class="item-detail">
         {% if item.cover %}
         <div class="item-detail-cover float-lg-end ms-lg-4 mb-3">
-            <img src="{{ item.cover.url }}" alt="{{ item.display_title }}" class="img-fluid rounded-3 shadow-sm">
+            <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="img-fluid rounded-3 shadow-sm">
         </div>
         {% endif %}
         {% if item.display_text and item.show_toc %}

@@ -88,7 +88,13 @@ class Item(models.Model):
         help_text=_("Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически транслитерируется."),
     )
     description = models.CharField(_("Описание"), max_length=500)
-    cover = models.FileField(_("Обложка"), upload_to=item_cover_upload, blank=True, null=True)
+    cover = models.FileField(_("Обложка"), upload_to=item_cover_upload, max_length=512, blank=True, null=True)
+    cover_alt = models.CharField(
+        _("Alt-текст обложки"),
+        max_length=255,
+        blank=True,
+        help_text=_("Кратко опишите изображение. Если поле пусто, используется заголовок материала."),
+    )
     text = models.TextField(_("Текст"), blank=True)
     show_toc = models.BooleanField(_("Показывать оглавление"), default=False)
     seo_title = models.CharField("SEO title", max_length=255, blank=True, help_text=_("Заголовок страницы для поисковых систем."))
@@ -110,6 +116,12 @@ class Item(models.Model):
         help_text=_("Оставьте пустым, чтобы использовать английский заголовок."),
     )
     description_en = models.CharField(_("Описание (EN)"), max_length=500, blank=True)
+    cover_alt_en = models.CharField(
+        _("Alt-текст обложки (EN)"),
+        max_length=255,
+        blank=True,
+        help_text=_("Кратко опишите изображение. Если поле пусто, используется заголовок материала."),
+    )
     text_en = models.TextField(_("Текст (EN)"), blank=True)
     seo_title_en = models.CharField("SEO title (EN)", max_length=255, blank=True)
     seo_description_en = models.TextField("SEO description (EN)", blank=True)

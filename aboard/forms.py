@@ -5,11 +5,11 @@ from .models import Item, Comment, HomePageSEO, transliterate_to_humanurl
 
 
 ENGLISH_FIELD_NAMES = (
-    'is_published_en', 'title_en', 'humanurl_en', 'description_en', 'text_en',
+    'is_published_en', 'title_en', 'humanurl_en', 'description_en', 'cover_alt_en', 'text_en',
     'seo_title_en', 'seo_description_en', 'seo_keywords_en', 'canonical_en',
     'og_title_en', 'og_description_en',
 )
-HOME_ENGLISH_FIELD_NAMES = ENGLISH_FIELD_NAMES[5:]
+HOME_ENGLISH_FIELD_NAMES = ENGLISH_FIELD_NAMES[6:]
 from formapp.formsCustom import CustomModelForm
 
 
@@ -46,7 +46,7 @@ class ItemForm(CustomModelForm):
     class Meta:
         model = Item
         fields = [
-            'title', 'humanurl', 'description', 'cover', 'text', 'show_toc', 'md_file',
+            'title', 'humanurl', 'description', 'cover', 'cover_alt', 'text', 'show_toc', 'md_file',
             'seo_title', 'seo_description', 'seo_keywords', 'canonical_url',
             'robots', 'og_title', 'og_description', 'og_image',
             *ENGLISH_FIELD_NAMES,
@@ -56,6 +56,7 @@ class ItemForm(CustomModelForm):
             'humanurl': 'fa-solid fa-link',
             'description': 'fa-solid fa-align-left',
             'cover': 'fa-solid fa-image',
+            'cover_alt': 'fa-solid fa-align-left',
             'text': 'fa-solid fa-file-lines',
             'show_toc': 'fa-solid fa-list',
             'md_file': 'fa-solid fa-file-import',
@@ -71,6 +72,7 @@ class ItemForm(CustomModelForm):
             'title_en': 'fa-solid fa-heading',
             'humanurl_en': 'fa-solid fa-link',
             'description_en': 'fa-solid fa-align-left',
+            'cover_alt_en': 'fa-solid fa-align-left',
             'text_en': 'fa-solid fa-file-lines',
             'seo_title_en': 'fa-solid fa-magnifying-glass',
             'seo_description_en': 'fa-solid fa-align-left',
@@ -83,6 +85,7 @@ class ItemForm(CustomModelForm):
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Введите заголовок')}),
             'description': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Введите описание')}),
             'cover': forms.FileInput(attrs={'class': 'form-control'}),
+            'cover_alt': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Описание изображения для скринридеров')}),
             'text': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': _('Введите текст')}),
             'seo_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Заголовок для поисковых систем')}),
             'seo_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -93,6 +96,7 @@ class ItemForm(CustomModelForm):
             'og_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English title'}),
             'description_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English description'}),
+            'cover_alt_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English cover description'}),
             'text_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'English Markdown text'}),
             'seo_title_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'English search title'}),
             'seo_description_en': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),

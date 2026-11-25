@@ -24,7 +24,7 @@
             <a href="{{ item.display_url }}" class="item-card-full-link" aria-label="{{ item.display_title }}"></a>
             <div class="item-card-cover">
                 {% if item.cover %}
-                <img src="{{ item.cover.url }}" alt="{{ item.display_title }}" class="card-img-top">
+                <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="card-img-top">
                 {% else %}
                 <div class="item-card-placeholder"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
                 {% endif %}

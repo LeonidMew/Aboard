@@ -14,7 +14,7 @@
             {% if form.instance.pk and form.instance.cover %}
             <div class="mb-4">
                 <p class="form-label">{% translate "Текущая обложка" %}</p>
-                <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.title }}" class="img-thumbnail current-cover">
+                <img src="{{ form.instance.cover.url }}" alt="{{ form.instance.display_cover_alt }}" class="img-thumbnail current-cover">
             </div>
             {% endif %}
 
