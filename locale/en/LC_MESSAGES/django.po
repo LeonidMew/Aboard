@@ -883,7 +883,15 @@ msgstr "Restore"
 msgid "Скачать .md"
 msgstr "Download .md"
 
-#: formapp/template_global.py:29 formapp/templates/formapp/table_generic.html:9
+#: formapp/template_global.py:28
+msgid "Скачать английский .md"
+msgstr "Download English .md"
+
+#: formapp/template_global.py:29
+msgid "Скачать обложку"
+msgstr "Download cover"
+
+#: formapp/template_global.py:31 formapp/templates/formapp/table_generic.html:9
 msgid "Добавить"
 msgstr "Add"
 

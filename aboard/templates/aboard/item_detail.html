@@ -41,7 +41,13 @@
         <a href="{% language_url 'item_list' %}" class="btn btn-outline-primary"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>{{ ui.back }}</a>
         {% if user.is_superuser %}
         <a href="{% language_url 'item_edit' pk=item.pk %}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>{{ ui.edit }}</a>
-        <a href="{% language_url 'item_download_text' pk=item.pk %}" class="btn btn-outline-secondary"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>{{ ui.download }}</a>
+        <a href="{% language_url 'item_download_text' pk=item.pk %}" download class="btn btn-outline-secondary"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>{{ ui.download }}</a>
+        {% if item.text_en %}
+        <a href="{% language_url 'item_download_text_en' pk=item.pk %}" download class="btn btn-outline-secondary"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>{{ ui.download_en }}</a>
+        {% endif %}
+        {% if item.cover %}
+        <a href="{% language_url 'item_download_cover' pk=item.pk %}" download class="btn btn-outline-secondary"><i class="fa-solid fa-image me-2" aria-hidden="true"></i>{{ ui.download_cover }}</a>
+        {% endif %}
         {% if not item.is_deleted %}
         <a href="{% language_url 'item_delete' pk=item.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>{{ ui.delete }}</a>
         {% else %}
@@ -97,7 +103,7 @@ $(function() {
     function updateStickyHeadingOffsets() {
         var parentHeadings = [];
 
-        $headings.removeClass('is-stuck is-sticky-stale');
+        $headings.removeClass('is-sticky-stale').addClass('is-stuck');
         $headings.each(function() {
             var level = parseInt(this.tagName.substring(1), 10);
             parentHeadings = parentHeadings.filter(function(heading) {

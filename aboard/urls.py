@@ -1,7 +1,7 @@
 from django.urls import path, re_path
 from .views import (
     item_list, item_create, item_edit, item_delete, item_restore, item_detail, item_detail_legacy,
-    item_download_text,
+    item_download_text, item_download_cover,
     comment_moderation, feedback, homepage_seo_edit, mcp_api_key_manage, mcp_image_upload,
 )
 
@@ -17,6 +17,8 @@ urlpatterns = [
     path('<int:pk>/delete/', item_delete, name='item_delete'),
     path('<int:pk>/restore/', item_restore, name='item_restore'),
     path('<int:pk>/download/', item_download_text, name='item_download_text'),
+    path('<int:pk>/download/en/', item_download_text, {'language': 'en'}, name='item_download_text_en'),
+    path('<int:pk>/download/cover/', item_download_cover, name='item_download_cover'),
     path('<int:pk>/', item_detail_legacy, name='item_detail_legacy'),
     re_path(r'^(?!aboard/$)(?P<humanurl>[-a-zA-Z0-9_]+)/$', item_detail, name='item_detail'),
 ]

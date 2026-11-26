@@ -25,6 +25,8 @@ UI_TEXT = {
     'delete': _('Удалить'),
     'restore': _('Восстановить'),
     'download': _('Скачать .md'),
+    'download_en': _('Скачать английский .md'),
+    'download_cover': _('Скачать обложку'),
     'publications': _('Публикации'),
     'add': _('Добавить'),
     'home_seo': _('SEO главной'),

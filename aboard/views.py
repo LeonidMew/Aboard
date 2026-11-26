@@ -1,5 +1,8 @@
+from io import BytesIO
+import os
+
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse, Http404
+from django.http import FileResponse, Http404
 from django.core.mail import send_mail, EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.conf import settings
@@ -275,13 +278,33 @@ def item_restore(request, pk):
 
 
 @check_admin_access
-def item_download_text(request, pk):
+def item_download_text(request, pk, language='ru'):
     item = get_object_or_404(Item, pk=pk)
-    english = request.site_language == 'en'
-    filename = f"{item.pk}_{item.title_en if english else item.title}.md"
-    response = HttpResponse(item.text_en if english else item.text, content_type='text/markdown')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
-    return response
+    english = language == 'en'
+    if english and not item.text_en:
+        raise Http404
+    title = item.title_en if english else item.title
+    text = item.text_en if english else item.text
+    return FileResponse(
+        BytesIO(text.encode('utf-8')),
+        as_attachment=True,
+        filename=f'{item.pk}-{language}-{title}.md',
+        content_type='text/markdown; charset=utf-8',
+    )
+
+
+@check_admin_access
+def item_download_cover(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+    if not item.cover:
+        raise Http404
+    extension = os.path.splitext(item.cover.name)[1]
+    return FileResponse(
+        item.cover.open('rb'),
+        as_attachment=True,
+        filename=f'{item.pk}-image-{item.title}{extension}',
+        content_type='application/octet-stream',
+    )
 
 
 def item_detail_legacy(request, pk):
