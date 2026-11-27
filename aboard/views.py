@@ -17,6 +17,7 @@ from account.models import MCPAPIKey
 from account.views import check_admin_access
 from .models import Item, Comment, HomePageSEO, MCPUploadTicket, build_unique_humanurl, build_unique_humanurl_en
 from .forms import ItemForm, CommentForm, FeedbackForm, HomePageSEOForm, MCPImageUploadForm
+from .images import CoverImageError, cover_srcset, generate_cover_variants
 from mcp_server.images import ImageUploadError, upload_ticket_image
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ def hreflang_links(request, ru_path, en_path=None):
 def localize_cover_alt(item, language):
     english = language == 'en'
     item.display_cover_alt = (item.cover_alt_en if english else item.cover_alt) or (item.title_en if english else item.title)
+    item.cover_srcset = cover_srcset(item.cover)
 
 
 def localize_item(item, language):
@@ -176,6 +178,29 @@ def mcp_image_upload(request, ticket_id):
         'ticket': ticket,
         'form': form,
         'page': {'title': _('Загрузка изображения MCP')},
+    })
+
+
+@check_admin_access
+def scale_images(request):
+    items = list(Item.objects.exclude(cover='').filter(cover__isnull=False).order_by('pk').only('title', 'cover'))
+    results = None
+    if request.method == 'POST':
+        results = {'processed': 0, 'files': 0, 'small': 0, 'errors': []}
+        for item in items:
+            try:
+                widths = generate_cover_variants(item.cover)
+            except (CoverImageError, OSError) as exc:
+                results['errors'].append({'item': item, 'message': str(exc)})
+                continue
+            results['processed'] += 1
+            results['files'] += len(widths)
+            if widths == ['original']:
+                results['small'] += 1
+    return render(request, 'aboard/scale_images.html', {
+        'cover_count': len(items),
+        'results': results,
+        'page': {'title': _('Масштабирование обложек')},
     })
 
 

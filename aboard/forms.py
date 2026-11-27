@@ -2,6 +2,7 @@ from django import forms
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from .models import Item, Comment, HomePageSEO, transliterate_to_humanurl
+from .images import CoverImageError, validate_cover_upload
 
 
 ENGLISH_FIELD_NAMES = (
@@ -141,6 +142,16 @@ class ItemForm(CustomModelForm):
         if any(item.url_slug_en == humanurl for item in other_items):
             raise forms.ValidationError(_('Такой английский адрес уже используется другим материалом.'))
         return humanurl
+
+    def clean_cover(self):
+        cover = self.cleaned_data.get('cover')
+        uploaded = self.files.get('cover')
+        if uploaded:
+            try:
+                validate_cover_upload(uploaded)
+            except CoverImageError as exc:
+                raise forms.ValidationError(str(exc)) from exc
+        return cover
 
     def clean_md_file(self):
         f = self.cleaned_data.get('md_file')

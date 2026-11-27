@@ -92,6 +92,9 @@
                             <a href="{% language_url 'homepage_seo_edit' %}" class="nav-link{% if request.resolver_match.url_name == 'homepage_seo_edit' %} active{% endif %}"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>{{ ui.home_seo }}</a>
                         </li>
                         <li class="nav-item">
+                            <a href="{% language_url 'scale_images' %}" class="nav-link{% if request.resolver_match.url_name == 'scale_images' %} active{% endif %}"><i class="fa-solid fa-images me-2" aria-hidden="true"></i>{{ ui.scale_images }}</a>
+                        </li>
+                        <li class="nav-item">
                             <a href="{% language_url 'mcp_api_key_manage' %}" class="nav-link{% if request.resolver_match.url_name == 'mcp_api_key_manage' %} active{% endif %}"><i class="fa-solid fa-key me-2" aria-hidden="true"></i>MCP API</a>
                         </li>
                         <li class="nav-item">

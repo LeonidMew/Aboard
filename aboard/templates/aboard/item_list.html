@@ -25,7 +25,10 @@
             <a href="{{ item.display_url }}" class="item-card-full-link" aria-label="{{ item.display_title }}"></a>
             <div class="item-card-cover">
                 {% if item.cover %}
-                <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="card-img-top">
+                <picture>
+                    {% if item.cover_srcset %}<source type="image/webp" srcset="{{ item.cover_srcset }}" sizes="(max-width: 767.98px) 100vw, (max-width: 1199.98px) 50vw, 400px">{% endif %}
+                    <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="card-img-top">
+                </picture>
                 {% else %}
                 <div class="item-card-placeholder"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
                 {% endif %}

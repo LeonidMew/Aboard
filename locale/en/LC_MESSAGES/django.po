@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aboard 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:52+0300\n"
+"POT-Creation-Date: 2026-11-27 12:35+0300\n"
 "PO-Revision-Date: 2026-11-25 12:00+0300\n"
 "Last-Translator: LeonidMew\n"
 "Language-Team: English\n"
@@ -12,94 +12,94 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: aboard/forms.py:24 aboard/models.py:83
+#: aboard/forms.py:25 aboard/models.py:84
 msgid "ЧПУ (адрес страницы)"
 msgstr "URL slug"
 
-#: aboard/forms.py:28 aboard/models.py:88
+#: aboard/forms.py:29 aboard/models.py:89
 msgid ""
 "Оставьте пустым, чтобы использовать заголовок. Русский текст автоматически "
 "транслитерируется."
 msgstr ""
 "Leave blank to use the title. Russian text is transliterated automatically."
 
-#: aboard/forms.py:32 aboard/models.py:111
+#: aboard/forms.py:33 aboard/models.py:112
 msgid "ЧПУ английской версии"
 msgstr "English URL slug"
 
-#: aboard/forms.py:36 aboard/models.py:116
+#: aboard/forms.py:37 aboard/models.py:117
 msgid "Оставьте пустым, чтобы использовать английский заголовок."
 msgstr "Leave blank to use the English title."
 
-#: aboard/forms.py:40
+#: aboard/forms.py:41
 msgid "Загрузить .md файл"
 msgstr "Upload a .md file"
 
-#: aboard/forms.py:43
+#: aboard/forms.py:44
 msgid "Загрузите файл .md, чтобы заполнить поле \"Текст\""
 msgstr "Upload a .md file to fill in the Text field"
 
-#: aboard/forms.py:85
+#: aboard/forms.py:86
 msgid "Введите заголовок"
 msgstr "Enter a title"
 
-#: aboard/forms.py:86
+#: aboard/forms.py:87
 msgid "Введите описание"
 msgstr "Enter a description"
 
-#: aboard/forms.py:88
+#: aboard/forms.py:89
 msgid "Описание изображения для скринридеров"
 msgstr "Image description for screen readers"
 
-#: aboard/forms.py:89
+#: aboard/forms.py:90
 msgid "Введите текст"
 msgstr "Enter text"
 
-#: aboard/forms.py:90
+#: aboard/forms.py:91
 msgid "Заголовок для поисковых систем"
 msgstr "Search engine title"
 
-#: aboard/forms.py:92 aboard/forms.py:182
+#: aboard/forms.py:93 aboard/forms.py:193
 msgid "слово, фраза, ключевые слова"
 msgstr "word, phrase, keywords"
 
-#: aboard/forms.py:94 aboard/forms.py:184
+#: aboard/forms.py:95 aboard/forms.py:195
 msgid "Заголовок при публикации ссылки"
 msgstr "Title displayed when the link is shared"
 
-#: aboard/forms.py:132
+#: aboard/forms.py:133
 msgid "Такой адрес уже используется другим материалом."
 msgstr "This URL is already used by another article."
 
-#: aboard/forms.py:142
+#: aboard/forms.py:143
 msgid "Такой английский адрес уже используется другим материалом."
 msgstr "This English URL is already used by another article."
 
-#: aboard/forms.py:149
+#: aboard/forms.py:160
 msgid "Можно загружать только файлы с расширением .md"
 msgstr "Only .md files can be uploaded"
 
-#: aboard/forms.py:180
+#: aboard/forms.py:191
 msgid "Заголовок главной для поисковых систем"
 msgstr "Homepage search engine title"
 
-#: aboard/forms.py:207
+#: aboard/forms.py:218
 msgid "Заголовок изображения"
 msgstr "Image title"
 
-#: aboard/forms.py:209
+#: aboard/forms.py:220
 msgid "Например: Схема работы сервиса"
 msgstr "For example: Service workflow diagram"
 
-#: aboard/forms.py:210
+#: aboard/forms.py:221
 msgid "Из заголовка формируются ЧПУ файла и начальный alt-текст."
 msgstr "The title is used to generate the file slug and initial alt text."
 
-#: aboard/forms.py:213
+#: aboard/forms.py:224
 msgid "Файл изображения"
 msgstr "Image file"
 
-#: aboard/forms.py:215
+#: aboard/forms.py:226
 msgid ""
 "JPEG, PNG или WebP без анимации. Изображение будет подготовлено для веба и "
 "сохранено как WebP."
@@ -107,64 +107,76 @@ msgstr ""
 "JPEG, PNG, or WebP without animation. The image will be optimized for the "
 "web and saved as WebP."
 
-#: aboard/forms.py:225
+#: aboard/forms.py:236
 msgid "Разрешены только файлы .jpg, .jpeg, .png и .webp."
 msgstr "Only .jpg, .jpeg, .png, and .webp files are allowed."
 
-#: aboard/forms.py:227
+#: aboard/forms.py:238
 msgid "Размер файла превышает 20 MiB."
 msgstr "The file size exceeds 20 MiB."
 
-#: aboard/forms.py:233 aboard/forms.py:262 aboard/models.py:313
+#: aboard/forms.py:244 aboard/forms.py:273 aboard/models.py:320
 msgid "Имя"
 msgstr "Name"
 
-#: aboard/forms.py:235
+#: aboard/forms.py:246
 msgid "Ваше имя (необязательно)"
 msgstr "Your name (optional)"
 
-#: aboard/forms.py:240
+#: aboard/forms.py:251
 msgid "Ваш email (необязательно)"
 msgstr "Your email (optional)"
 
-#: aboard/forms.py:248 aboard/templates/aboard/emails/comment_approved.html:40
+#: aboard/forms.py:259 aboard/templates/aboard/emails/comment_approved.html:40
 #: aboard/templates/aboard/emails/comment_new.html:36
 msgid "Текст комментария"
 msgstr "Comment text"
 
-#: aboard/forms.py:263
+#: aboard/forms.py:274
 msgid "Ваше имя"
 msgstr "Your name"
 
-#: aboard/forms.py:267
+#: aboard/forms.py:278
 msgid "Ваш email"
 msgstr "Your email"
 
-#: aboard/forms.py:270 aboard/templates/aboard/emails/feedback.html:31
+#: aboard/forms.py:281 aboard/templates/aboard/emails/feedback.html:31
 msgid "Сообщение"
 msgstr "Message"
 
-#: aboard/forms.py:272
+#: aboard/forms.py:283
 msgid "Текст сообщения"
 msgstr "Message text"
 
-#: aboard/models.py:81
+#: aboard/images.py:44 aboard/images.py:62
+msgid "Анимированные обложки не поддерживаются."
+msgstr "Animated covers are not supported."
+
+#: aboard/images.py:49
+msgid "Не удалось прочитать изображение обложки или оно слишком велико."
+msgstr "The cover image could not be read or is too large."
+
+#: aboard/images.py:83
+msgid "Не удалось обработать изображение обложки или оно слишком велико."
+msgstr "The cover image could not be processed or is too large."
+
+#: aboard/models.py:82
 msgid "Заголовок"
 msgstr "Title"
 
-#: aboard/models.py:90
+#: aboard/models.py:91
 msgid "Описание"
 msgstr "Description"
 
-#: aboard/models.py:91
+#: aboard/models.py:92
 msgid "Обложка"
 msgstr "Cover"
 
-#: aboard/models.py:93
+#: aboard/models.py:94
 msgid "Alt-текст обложки"
 msgstr "Cover alt text"
 
-#: aboard/models.py:96 aboard/models.py:123
+#: aboard/models.py:97 aboard/models.py:124
 msgid ""
 "Кратко опишите изображение. Если поле пусто, используется заголовок "
 "материала."
@@ -172,113 +184,114 @@ msgstr ""
 "Briefly describe the image. If this field is empty, the article title is "
 "used."
 
-#: aboard/models.py:98 aboard/models.py:315
+#: aboard/models.py:99 aboard/models.py:322
 msgid "Текст"
 msgstr "Text"
 
-#: aboard/models.py:99
+#: aboard/models.py:100
 msgid "Показывать оглавление"
 msgstr "Show table of contents"
 
-#: aboard/models.py:100
+#: aboard/models.py:101
 msgid "Заголовок страницы для поисковых систем."
 msgstr "Page title for search engines."
 
-#: aboard/models.py:101
+#: aboard/models.py:102
 msgid "Краткое описание страницы для результатов поиска."
 msgstr "Short page description for search results."
 
-#: aboard/models.py:102 aboard/models.py:193
+#: aboard/models.py:103 aboard/models.py:200
 msgid "Ключевые слова через запятую."
 msgstr "Comma-separated keywords."
 
-#: aboard/models.py:103
+#: aboard/models.py:104
 msgid "Полный предпочтительный адрес страницы, включая https://."
 msgstr "Full preferred page URL, including https://."
 
-#: aboard/models.py:107 aboard/models.py:198
+#: aboard/models.py:108 aboard/models.py:205
 msgid "Рекомендуемый размер: 1200 × 630 пикселей."
 msgstr "Recommended size: 1200 × 630 pixels."
 
-#: aboard/models.py:108
+#: aboard/models.py:109
 msgid "Английская версия опубликована"
 msgstr "English version published"
 
-#: aboard/models.py:109
+#: aboard/models.py:110
 msgid "Заголовок (EN)"
 msgstr "Title (EN)"
 
-#: aboard/models.py:118
+#: aboard/models.py:119
 msgid "Описание (EN)"
 msgstr "Description (EN)"
 
-#: aboard/models.py:120
+#: aboard/models.py:121
 msgid "Alt-текст обложки (EN)"
 msgstr "Cover alt text (EN)"
 
-#: aboard/models.py:125
+#: aboard/models.py:126
 msgid "Текст (EN)"
 msgstr "Text (EN)"
 
-#: aboard/models.py:129
+#: aboard/models.py:130
 msgid "Полный предпочтительный адрес английской страницы, включая https://."
 msgstr "Full preferred English page URL, including https://."
 
-#: aboard/models.py:132
+#: aboard/models.py:133
 msgid "Удалён"
 msgstr "Deleted"
 
-#: aboard/models.py:133
+#: aboard/models.py:134
 msgid "Дата удаления"
 msgstr "Deletion date"
 
-#: aboard/models.py:134 aboard/models.py:316
+#: aboard/models.py:135 aboard/models.py:323
 msgid "Дата"
 msgstr "Date"
 
-#: aboard/models.py:138 aboard/models.py:312
+#: aboard/models.py:139 aboard/models.py:319
 msgid "Элемент"
 msgstr "Article"
 
-#: aboard/models.py:139
+#: aboard/models.py:140
 msgid "Элементы"
 msgstr "Articles"
 
-#: aboard/models.py:162
+#: aboard/models.py:163
 msgid "Укажите английский заголовок для публикации перевода."
 msgstr "Enter an English title to publish the translation."
 
-#: aboard/models.py:164
+#: aboard/models.py:165
 msgid "Укажите английское описание для публикации перевода."
 msgstr "Enter an English description to publish the translation."
 
-#: aboard/models.py:191
+#: aboard/models.py:198
 msgid "Заголовок главной страницы для поисковых систем."
 msgstr "Homepage title for search engines."
 
-#: aboard/models.py:192
+#: aboard/models.py:199
 msgid "Краткое описание главной страницы для результатов поиска."
 msgstr "Short homepage description for search results."
 
-#: aboard/models.py:194
+#: aboard/models.py:201
 msgid "Полный предпочтительный адрес главной страницы, включая https://."
 msgstr "Full preferred homepage URL, including https://."
 
-#: aboard/models.py:202
+#: aboard/models.py:209
 msgid ""
 "Полный предпочтительный адрес английской главной страницы, включая https://."
 msgstr "Full preferred English homepage URL, including https://."
 
-#: aboard/models.py:207 aboard/models.py:208 aboard/views.py:187
-#: aboard/views.py:188
+#: aboard/models.py:214 aboard/models.py:215 aboard/views.py:220
+#: aboard/views.py:221
 msgid "SEO главной страницы"
 msgstr "Homepage SEO"
 
-#: aboard/models.py:317
+#: aboard/models.py:324
 msgid "Одобрен"
 msgstr "Approved"
 
 #: aboard/templates/aboard/comment_moderation.html:6
+#: aboard/templates/aboard/scale_images.html:6
 msgid "Администрирование"
 msgstr "Administration"
 
@@ -343,7 +356,7 @@ msgstr "Author"
 msgid "Перейти к модерации"
 msgstr "Go to moderation"
 
-#: aboard/templates/aboard/emails/feedback.html:25 aboard/views.py:510
+#: aboard/templates/aboard/emails/feedback.html:25 aboard/views.py:565
 msgid "Новое сообщение обратной связи"
 msgstr "New contact form message"
 
@@ -392,7 +405,7 @@ msgstr "Mark as deleted"
 msgid "Материал помечен как удалённый и скрыт от обычных посетителей."
 msgstr "This article is marked as deleted and hidden from regular visitors."
 
-#: aboard/templates/aboard/item_detail.html:163 formapp/template_global.py:38
+#: aboard/templates/aboard/item_detail.html:172 formapp/template_global.py:41
 msgid "Комментарий добавлен и ожидает модерации."
 msgstr "Your comment has been submitted and is awaiting moderation."
 
@@ -400,35 +413,35 @@ msgstr "Your comment has been submitted and is awaiting moderation."
 msgid "Текущая обложка"
 msgstr "Current cover"
 
-#: aboard/templates/aboard/item_form.html:28
+#: aboard/templates/aboard/item_form.html:31
 msgid "SEO и социальные сети"
 msgstr "SEO and social media"
 
-#: aboard/templates/aboard/item_form.html:33
+#: aboard/templates/aboard/item_form.html:36
 msgid "Все поля необязательны. Пустые значения не выводятся в код страницы."
 msgstr ""
 "All fields are optional. Empty values are not included in the page markup."
 
-#: aboard/templates/aboard/item_form.html:35
+#: aboard/templates/aboard/item_form.html:38
 msgid "Предпросмотр поискового сниппета"
 msgstr "Search snippet preview"
 
-#: aboard/templates/aboard/item_form.html:44
-#: aboard/templates/aboard/item_form.html:84
+#: aboard/templates/aboard/item_form.html:47
+#: aboard/templates/aboard/item_form.html:87
 msgid "Заголовок материала"
 msgstr "Article title"
 
-#: aboard/templates/aboard/item_form.html:45
-#: aboard/templates/aboard/item_form.html:85
+#: aboard/templates/aboard/item_form.html:48
+#: aboard/templates/aboard/item_form.html:88
 msgid "Краткое описание материала для поисковой выдачи."
 msgstr "Short article description for search results."
 
-#: aboard/templates/aboard/item_form.html:58
+#: aboard/templates/aboard/item_form.html:61
 #: formapp/templates/formapp/form_generic.html:17
 msgid "Английская версия"
 msgstr "English version"
 
-#: aboard/templates/aboard/item_form.html:63
+#: aboard/templates/aboard/item_form.html:66
 msgid ""
 "Перевод доступен по адресу /en/ только после включения публикации. Русский "
 "текст на английской странице не подставляется."
@@ -436,7 +449,7 @@ msgstr ""
 "The translation is available at /en/ only after publication is enabled. "
 "Russian text is not used on the English page."
 
-#: aboard/templates/aboard/mcp_api_key.html:9 aboard/views.py:128
+#: aboard/templates/aboard/mcp_api_key.html:9 aboard/views.py:138
 msgid "Ключ MCP API"
 msgstr "MCP API key"
 
@@ -505,7 +518,7 @@ msgstr "Create key"
 msgid "Текущий ключ сразу перестанет работать."
 msgstr "The current key will stop working immediately."
 
-#: aboard/templates/aboard/mcp_image_upload.html:10 aboard/views.py:140
+#: aboard/templates/aboard/mcp_image_upload.html:10 aboard/views.py:150
 msgid "Изображение загружено"
 msgstr "Image uploaded"
 
@@ -525,7 +538,7 @@ msgstr "Markdown for the article"
 msgid "Запись изображения была удалена, но тикет остаётся использованным."
 msgstr "The image record has been deleted, but the ticket remains used."
 
-#: aboard/templates/aboard/mcp_image_upload.html:27 aboard/views.py:145
+#: aboard/templates/aboard/mcp_image_upload.html:27 aboard/views.py:155
 msgid "Тикет истёк"
 msgstr "Ticket expired"
 
@@ -535,7 +548,7 @@ msgid ""
 "инструмент"
 msgstr "The upload link has expired. Create a new ticket with the MCP tool"
 
-#: aboard/templates/aboard/mcp_image_upload.html:30 aboard/views.py:170
+#: aboard/templates/aboard/mcp_image_upload.html:30 aboard/views.py:180
 msgid "Загрузка изображения MCP"
 msgstr "MCP image upload"
 
@@ -552,104 +565,161 @@ msgstr ""
 msgid "Загрузить и подготовить для веба"
 msgstr "Upload and optimize for the web"
 
-#: aboard/views.py:111 formapp/template_global.py:28
+#: aboard/templates/aboard/scale_images.html:7 aboard/views.py:203
+msgid "Масштабирование обложек"
+msgstr "Cover image scaling"
+
+#: aboard/templates/aboard/scale_images.html:8
+msgid ""
+"Для каждой обложки создаются WebP-файлы шириной 400, 800 и 1200 пикселей. "
+"Маленькие изображения не увеличиваются, а исходные файлы не изменяются."
+msgstr ""
+"Each cover is converted into WebP files 400, 800, and 1200 pixels wide. "
+"Small images are not upscaled, and the original files remain unchanged."
+
+#: aboard/templates/aboard/scale_images.html:9
+msgid ""
+"Новые обложки обрабатываются автоматически. Эту операцию нужно запустить для "
+"уже загруженных изображений."
+msgstr ""
+"New covers are processed automatically. Run this operation for images that "
+"have already been uploaded."
+
+#: aboard/templates/aboard/scale_images.html:12
+msgid "Материалов с обложками:"
+msgstr "Articles with covers:"
+
+#: aboard/templates/aboard/scale_images.html:18
+msgid "Обработать существующие обложки"
+msgstr "Process existing covers"
+
+#: aboard/templates/aboard/scale_images.html:24
+msgid "Результаты обработки"
+msgstr "Processing results"
+
+#: aboard/templates/aboard/scale_images.html:26
+msgid "Обработано материалов"
+msgstr "Articles processed"
+
+#: aboard/templates/aboard/scale_images.html:28
+msgid "Создано или обновлено WebP-файлов"
+msgstr "WebP files created or updated"
+
+#: aboard/templates/aboard/scale_images.html:30
+msgid "Только исходный размер: меньше 400 пикселей"
+msgstr "Original size only: source is less than 400 pixels wide"
+
+#: aboard/templates/aboard/scale_images.html:32
+msgid "Ошибок"
+msgstr "Errors"
+
+#: aboard/templates/aboard/scale_images.html:37
+msgid ""
+"Некоторые обложки не удалось обработать. Остальные изображения обработаны."
+msgstr "Some covers could not be processed. All other images were processed."
+
+#: aboard/templates/aboard/scale_images.html:45
+msgid "Все обложки успешно обработаны."
+msgstr "All covers were processed successfully."
+
+#: aboard/views.py:121 formapp/template_global.py:30
 msgid "Публикации"
 msgstr "Publications"
 
-#: aboard/views.py:122
+#: aboard/views.py:132
 msgid "Новый MCP-ключ создан. Прежний ключ больше не действует."
 msgstr "A new MCP key has been created. The previous key is no longer valid."
 
-#: aboard/views.py:163
+#: aboard/views.py:173
 msgid "Изображение подготовлено для веба и сохранено. Тикет использован."
 msgstr ""
 "The image has been optimized for the web and saved. The ticket has been used."
 
-#: aboard/views.py:181
+#: aboard/views.py:214
 msgid "SEO главной страницы сохранено."
 msgstr "Homepage SEO settings have been saved."
 
-#: aboard/views.py:207
+#: aboard/views.py:240
 msgid "Добавить элемент"
 msgstr "Add article"
 
-#: aboard/views.py:236
+#: aboard/views.py:269
 #, python-format
 msgid "Редактирование: %(title)s"
 msgstr "Editing: %(title)s"
 
-#: aboard/views.py:237
+#: aboard/views.py:270
 msgid "Редактирование"
 msgstr "Editing"
 
-#: aboard/views.py:251
+#: aboard/views.py:284
 #, python-format
 msgid "Материал «%(title)s» помечен как удалённый."
 msgstr "Article “%(title)s” has been marked as deleted."
 
-#: aboard/views.py:255
+#: aboard/views.py:288
 #, python-format
 msgid "Удаление: %(title)s"
 msgstr "Deletion: %(title)s"
 
-#: aboard/views.py:268
+#: aboard/views.py:302
 #, python-format
 msgid "Материал «%(title)s» восстановлен."
 msgstr "Article “%(title)s” has been restored."
 
-#: aboard/views.py:285 aboard/views.py:317
+#: aboard/views.py:339 aboard/views.py:371
 msgid "Материал удалён."
 msgstr "The article has been deleted."
 
-#: aboard/views.py:288
+#: aboard/views.py:342
 msgid "Английская версия не опубликована."
 msgstr "The English version is not published."
 
-#: aboard/views.py:315
+#: aboard/views.py:369
 msgid "Материал не найден."
 msgstr "Article not found."
 
-#: aboard/views.py:327
+#: aboard/views.py:381
 msgid "Аноним"
 msgstr "Anonymous"
 
-#: aboard/views.py:340
+#: aboard/views.py:394
 msgid "Новый комментарий на модерацию"
 msgstr "New comment awaiting moderation"
 
-#: aboard/views.py:341
+#: aboard/views.py:395
 #, python-format
 msgid "Новый комментарий от %(author)s (%(email)s) к элементу: %(title)s"
 msgstr "New comment from %(author)s (%(email)s) on article: %(title)s"
 
-#: aboard/views.py:343
+#: aboard/views.py:397
 msgid "без email"
 msgstr "no email"
 
-#: aboard/views.py:413 formapp/template_global.py:12
+#: aboard/views.py:468 formapp/template_global.py:12
 msgid "Главная"
 msgstr "Home"
 
-#: aboard/views.py:472
+#: aboard/views.py:527
 msgid "Ваш комментарий одобрен"
 msgstr "Your comment has been approved"
 
-#: aboard/views.py:473
+#: aboard/views.py:528
 #, python-format
 msgid ""
 "Здравствуйте, %(author)s! Ваш комментарий к элементу «%(title)s» прошел "
 "модерацию."
 msgstr "Hello, %(author)s! Your comment on “%(title)s” has been approved."
 
-#: aboard/views.py:482
+#: aboard/views.py:537
 msgid "Комментарий одобрен."
 msgstr "The comment has been approved."
 
-#: aboard/views.py:485
+#: aboard/views.py:540
 msgid "Комментарий удалён."
 msgstr "The comment has been deleted."
 
-#: aboard/views.py:511
+#: aboard/views.py:566
 #, python-format
 msgid ""
 "От: %(name)s (%(email)s)\n"
@@ -660,8 +730,8 @@ msgstr ""
 "\n"
 "%(message)s"
 
-#: aboard/views.py:523 aboard/views.py:524 aboard/views.py:534
-#: aboard/views.py:535 formapp/template_global.py:14
+#: aboard/views.py:578 aboard/views.py:579 aboard/views.py:589
+#: aboard/views.py:590 formapp/template_global.py:14
 msgid "Обратная связь"
 msgstr "Contact"
 
@@ -895,59 +965,63 @@ msgstr "Download cover"
 msgid "Добавить"
 msgstr "Add"
 
-#: formapp/template_global.py:30
+#: formapp/template_global.py:32
 msgid "SEO главной"
 msgstr "Homepage SEO"
 
-#: formapp/template_global.py:31
+#: formapp/template_global.py:33
+msgid "Обложки"
+msgstr "Covers"
+
+#: formapp/template_global.py:34
 msgid "Публикаций пока нет."
 msgstr "No publications yet."
 
-#: formapp/template_global.py:32
+#: formapp/template_global.py:35
 msgid "Удалено"
 msgstr "Deleted"
 
-#: formapp/template_global.py:33
+#: formapp/template_global.py:36
 msgid "Материал"
 msgstr "Article"
 
-#: formapp/template_global.py:34
+#: formapp/template_global.py:37
 msgid "Оглавление"
 msgstr "Contents"
 
-#: formapp/template_global.py:35
+#: formapp/template_global.py:38
 msgid "Комментарии"
 msgstr "Comments"
 
-#: formapp/template_global.py:36
+#: formapp/template_global.py:39
 msgid "Пока нет комментариев."
 msgstr "No comments yet."
 
-#: formapp/template_global.py:37
+#: formapp/template_global.py:40
 msgid "Добавить комментарий"
 msgstr "Add a comment"
 
-#: formapp/template_global.py:39
+#: formapp/template_global.py:42
 msgid "Контакты"
 msgstr "Contacts"
 
-#: formapp/template_global.py:40
+#: formapp/template_global.py:43
 msgid "Редактор"
 msgstr "Editor"
 
-#: formapp/template_global.py:41
+#: formapp/template_global.py:44
 msgid "This site is available in English"
 msgstr "This site is available in English"
 
-#: formapp/template_global.py:42
+#: formapp/template_global.py:45
 msgid "Open English version"
 msgstr "Open English version"
 
-#: formapp/template_global.py:43
+#: formapp/template_global.py:46
 msgid "Этот сайт доступен на русском языке"
 msgstr "Этот сайт доступен на русском языке"
 
-#: formapp/template_global.py:44
+#: formapp/template_global.py:47
 msgid "Открыть русскую версию"
 msgstr "Открыть русскую версию"
 

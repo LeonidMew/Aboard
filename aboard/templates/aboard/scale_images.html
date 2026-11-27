@@ -1,0 +1,49 @@
+{% extends "formapp/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="content-card p-4 p-md-5">
+    <p class="page-eyebrow">{% translate "Администрирование" %}</p>
+    <h1 class="h3 mb-4"><i class="fa-solid fa-images me-2" aria-hidden="true"></i>{% translate "Масштабирование обложек" %}</h1>
+    <p>{% translate "Для каждой обложки создаются WebP-файлы шириной 400, 800 и 1200 пикселей. Маленькие изображения не увеличиваются, а исходные файлы не изменяются." %}</p>
+    <p class="text-secondary">{% translate "Новые обложки обрабатываются автоматически. Эту операцию нужно запустить для уже загруженных изображений." %}</p>
+
+    <div class="alert alert-light border">
+        <strong>{% translate "Материалов с обложками:" %}</strong> {{ cover_count }}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary"{% if not cover_count %} disabled{% endif %}>
+            <i class="fa-solid fa-wand-magic-sparkles me-2" aria-hidden="true"></i>{% translate "Обработать существующие обложки" %}
+        </button>
+    </form>
+
+    {% if results %}
+    <hr class="my-4">
+    <h2 class="h5">{% translate "Результаты обработки" %}</h2>
+    <dl class="row mb-4">
+        <dt class="col-sm-6">{% translate "Обработано материалов" %}</dt>
+        <dd class="col-sm-6">{{ results.processed }}</dd>
+        <dt class="col-sm-6">{% translate "Создано или обновлено WebP-файлов" %}</dt>
+        <dd class="col-sm-6">{{ results.files }}</dd>
+        <dt class="col-sm-6">{% translate "Только исходный размер: меньше 400 пикселей" %}</dt>
+        <dd class="col-sm-6">{{ results.small }}</dd>
+        <dt class="col-sm-6">{% translate "Ошибок" %}</dt>
+        <dd class="col-sm-6">{{ results.errors|length }}</dd>
+    </dl>
+    {% if results.errors %}
+    <div class="alert alert-danger" role="alert">
+        <p>{% translate "Некоторые обложки не удалось обработать. Остальные изображения обработаны." %}</p>
+        <ul class="mb-0">
+            {% for error in results.errors %}
+            <li><strong>{{ error.item.title }}</strong>: {{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% else %}
+    <div class="alert alert-success" role="status">{% translate "Все обложки успешно обработаны." %}</div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+from .images import generate_cover_variants
 
 
 def item_cover_upload(instance, filename):
@@ -32,7 +33,7 @@ TRANSLITERATION_MAP = str.maketrans({
     'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch',
     'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
 })
-RESERVED_HUMANURLS = {'aboard', 'add', 'en', 'feedback', 'moderation', 'seo'}
+RESERVED_HUMANURLS = {'aboard', 'add', 'en', 'feedback', 'moderation', 'scale-images', 'seo'}
 
 
 def transliterate_to_humanurl(value):
@@ -166,6 +167,9 @@ class Item(models.Model):
                 raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
+        previous_cover_name = None
+        if not self._state.adding and self.cover:
+            previous_cover_name = Item.objects.filter(pk=self.pk).values_list('cover', flat=True).first()
         if self._state.adding:
             self.humanurl = build_unique_humanurl(self.humanurl or self.title, exclude_pk=self.pk)
             if self.title_en or self.humanurl_en:
@@ -182,6 +186,9 @@ class Item(models.Model):
             else:
                 self.humanurl_en = None
         super().save(*args, **kwargs)
+        update_fields = kwargs.get('update_fields')
+        if self.cover and previous_cover_name != self.cover.name and (update_fields is None or 'cover' in update_fields):
+            generate_cover_variants(self.cover)
 
     def __str__(self):
         return self.title

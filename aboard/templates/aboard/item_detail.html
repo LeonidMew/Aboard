@@ -22,7 +22,10 @@
     <div class="item-detail">
         {% if item.cover %}
         <div class="item-detail-cover float-lg-end ms-lg-4 mb-3">
-            <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="img-fluid rounded-3 shadow-sm">
+            <picture>
+                {% if item.cover_srcset %}<source type="image/webp" srcset="{{ item.cover_srcset }}" sizes="(max-width: 991.98px) 100vw, 420px">{% endif %}
+                <img src="{{ item.cover.url }}" alt="{{ item.display_cover_alt }}" class="img-fluid rounded-3 shadow-sm">
+            </picture>
         </div>
         {% endif %}
         {% if item.display_text and item.show_toc %}

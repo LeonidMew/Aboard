@@ -30,6 +30,7 @@ UI_TEXT = {
     'publications': _('Публикации'),
     'add': _('Добавить'),
     'home_seo': _('SEO главной'),
+    'scale_images': _('Обложки'),
     'no_publications': _('Публикаций пока нет.'),
     'deleted': _('Удалено'),
     'material': _('Материал'),

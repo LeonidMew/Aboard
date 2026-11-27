@@ -2,13 +2,14 @@ from django.urls import path, re_path
 from .views import (
     item_list, item_create, item_edit, item_delete, item_restore, item_detail, item_detail_legacy,
     item_download_text, item_download_cover,
-    comment_moderation, feedback, homepage_seo_edit, mcp_api_key_manage, mcp_image_upload,
+    comment_moderation, feedback, homepage_seo_edit, mcp_api_key_manage, mcp_image_upload, scale_images,
 )
 
 urlpatterns = [
     path('', item_list, name='item_list'),
     path('add/', item_create, name='item_create'),
     path('seo/edit/', homepage_seo_edit, name='homepage_seo_edit'),
+    path('scale-images/', scale_images, name='scale_images'),
     path('mcp-key/', mcp_api_key_manage, name='mcp_api_key_manage'),
     path('mcp-image/<uuid:ticket_id>/', mcp_image_upload, name='mcp_image_upload'),
     path('moderation/', comment_moderation, name='comment_moderation'),
