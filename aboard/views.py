@@ -272,7 +272,8 @@ def item_restore(request, pk):
     if item.is_deleted:
         item.is_deleted = False
         item.deleted_at = None
-        item.save(update_fields=['is_deleted', 'deleted_at'])
+        item.created_at = timezone.now()
+        item.save(update_fields=['is_deleted', 'deleted_at', 'created_at'])
     messages.success(request, _('Материал «%(title)s» восстановлен.') % {'title': item.title})
     return redirect('en:item_list' if request.site_language == 'en' else 'item_list')
 

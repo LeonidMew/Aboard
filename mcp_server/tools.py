@@ -411,7 +411,7 @@ def material_delete(data, user):
 
 @tool(
     'material_restore',
-    'Восстанавливает ранее мягко удалённый материал по material_id, очищая признак и дату удаления. Заголовок, ЧПУ, текст и SEO остаются без изменений. Операция идемпотентна: повторный вызов для активной записи просто возвращает её текущее состояние. Публичный URL восстановленной публикации возвращается в ответе.',
+    'Восстанавливает ранее мягко удалённый материал по material_id, очищая признак и дату удаления. Дата публикации created_at обновляется до текущего момента; заголовок, ЧПУ, текст и SEO остаются без изменений. Операция идемпотентна: повторный вызов для активной записи просто возвращает её текущее состояние. Публичный URL восстановленной публикации возвращается в ответе.',
     MaterialRestoreInput,
 )
 def material_restore(data, user):
@@ -419,7 +419,8 @@ def material_restore(data, user):
     if item.is_deleted:
         item.is_deleted = False
         item.deleted_at = None
-        item.save(update_fields=['is_deleted', 'deleted_at'])
+        item.created_at = timezone.now()
+        item.save(update_fields=['is_deleted', 'deleted_at', 'created_at'])
     return {'item': serialize_item(item), 'message': 'Материал опубликован снова.'}
 
 
